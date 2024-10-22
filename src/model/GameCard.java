@@ -6,11 +6,11 @@ package model;
  * correspond to their positioning on the card
  */
 final class GameCard implements Card {
-  private int cardId;
-  private CardValue north;
-  private CardValue south;
-  private CardValue east;
-  private CardValue west;
+  final int cardId;
+  final CardValue north;
+  final CardValue south;
+  final CardValue east;
+  final CardValue west;
 
   GameCard(int cardId, CardValue north, CardValue south, CardValue east, CardValue west) {
     this.cardId = cardId;
