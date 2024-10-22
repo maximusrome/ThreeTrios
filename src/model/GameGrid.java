@@ -29,14 +29,14 @@ class GameGrid {
 
   // Represents a cell in the game grid
   private class Cell {
-    // Returns true if the cell is empty, false if not
-    boolean isEmpty();
+    private GameCard card;
+    public boolean canBeOccupied;
+
     // Returns true if the cell is occupiable, false if not
-    boolean canBeOccupied();
-    // Returns the card that occupies the cell, or null if there isn't one
-    GameCard getCard();
-    // Sets the card occupying the cell to the given one
-    void setCard(GameCard card);
+    // Returns a copy of the card that occupies the cell, or null if there isn't one
+    GameCard getCard() {
+
+    }
 
   }
 
