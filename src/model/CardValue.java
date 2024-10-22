@@ -23,10 +23,12 @@ enum CardValue {
     this.value = value;
   }
 
+  // Returns the abbreviation of the CardValue
   public String getAbbrev() {
     return abbrev;
   }
 
+  // Returns the value of the CardValue
   public int getValue() {
     return value;
   }

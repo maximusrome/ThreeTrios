@@ -2,6 +2,7 @@ package model;
 
 import java.io.FileReader;
 import java.util.List;
+import player.Player;
 
 /**
  * Behaviors for a game of ThreeTrios.
@@ -49,8 +50,8 @@ public interface ThreeTriosModel<C extends Card> {
   boolean isGameOver();
 
   /**
-   * Returns the currently winning Player, or null if the two players are tied
-   * @return the winning Player, or null
+   * Returns the currently winning player.Player, or null if the two players are tied
+   * @return the winning player.Player, or null
    * @throws IllegalStateException if the game has not started
    */
   Player winningPlayer();
