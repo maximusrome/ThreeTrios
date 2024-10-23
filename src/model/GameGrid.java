@@ -75,6 +75,7 @@ final class GameGrid {
   public enum CellType {
     HOLE,
     OCCUPIABLE;
+
   }
 
   // Represents a cell in the game grid. If there is no card occupying the cell,
@@ -88,7 +89,31 @@ final class GameGrid {
       this.card = card;
       this.cellType = type;
     }
-    
+
+    public String toString() {
+      String str = "";
+      if (cellType == CellType.HOLE) {
+        str += "X";
+      } else if (cellType == CellType.OCCUPIABLE) {
+        str += "C";
+      }
+      return str;
+    }
+
   }
+
+  public String toString() {
+    String str = "";
+    int rows = grid.length;
+    int cols = grid[0].length;
+    for (int row = 0; row < rows; row++) {
+      str += "\n";
+      for (int col = 0; col < cols; col++) {
+        str += grid[row][col].toString();
+      }
+    }
+    return str;
+  }
+
 
 }
