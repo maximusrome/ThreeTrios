@@ -1,7 +1,5 @@
 package model;
 
-import java.io.FileReader;
-
 /**
  * Represents the grid in a game of Three Trios.
  * The grid comprises a two-dimensional array of Cells. Holes are cells in which cards
@@ -10,16 +8,54 @@ import java.io.FileReader;
  * be occupied. If one of these cells contains a card that is not null, it is occupied.
  */
 final class GameGrid {
-  Cell[][] grid;
+  private final Cell[][] grid;
 
-  // Initializes the grid with the options specified by the given config FileReader
-  GameGrid(FileReader config) {
-    //TODO: construct grid with the given configuration
+  // Initializes the grid with the specified number of rows and columns, where each cell
+  // is either a hole or occupiable according to the given 2D-array of types.
+  // Throws an IllegalArgumentException if the number of rows or columns is less than three
+  // or if rows is not equal to the number of rows in the types array or if
+  GameGrid(CellType[][] types) {
+    int rows = types.length;
+    int cols = types[0].length;
+    if (rows < 3 || cols < 3) {
+      throw new IllegalArgumentException("Grid size too small");
+    }
+    grid = new Cell[types.length][types[0].length];
+    for (int row = 0; row < rows; row++) {
+      for (int col = 0; col < cols; col++) {
+        grid[row][col] = new Cell(null, types[row][col]);
+      }
+    }
   }
 
-  // Sets the card of the given cell to the given card
+  // Sets the card of the given cell to the given card, and
+  // throws an IllegalStateException if the given cell is a hole
   void setCell(GameCard card, int row, int col) {
-    grid[row][col].card = card;
+    Cell cell = grid[row][col];
+    if (cell.cellType == CellType.HOLE) {
+      throw new IllegalStateException("Cannot set the card of a hole");
+    } else {
+      grid[row][col].card = card;
+    }
+  }
+
+  // Returns a copy of this grid
+  GameGrid copyGrid() {
+    int rows = grid.length;
+    int cols = grid[0].length;
+    CellType[][] types = new CellType[rows][cols];
+    for (int row = 0; row < rows; row++) {
+      for (int col = 0; col < cols; col++) {
+        types[row][col] = grid[row][col].cellType;
+      }
+    }
+    GameGrid copy = new GameGrid(types);
+    for (int row = 0; row < rows; row++) {
+      for (int col = 0; col < cols; col++) {
+        copy.setCell(getCard(row, col), row, col);
+      }
+    }
+    return copy;
   }
 
   // Returns a copy of the card occupying the given cell or null if there isn't one
@@ -35,13 +71,24 @@ final class GameGrid {
     }
   }
 
+  // Represents whether a cell is occupiable or not
+  public enum CellType {
+    HOLE,
+    OCCUPIABLE;
+  }
+
   // Represents a cell in the game grid. If there is no card occupying the cell,
   // then card is null. If canBeOccupied is true then the cell may be occupied by a card,
   // otherwise it is a hole and cannot be occupied by a card
-  private class Cell {
+  private static class Cell {
     public GameCard card;
-    public boolean canBeOccupied;
+    public CellType cellType;
 
+    Cell(GameCard card, CellType type) {
+      this.card = card;
+      this.cellType = type;
+    }
+    
   }
 
 }
