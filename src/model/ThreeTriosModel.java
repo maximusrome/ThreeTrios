@@ -1,5 +1,6 @@
 package model;
 
+import java.io.File;
 import java.io.FileReader;
 import java.util.List;
 import player.Player;
@@ -15,22 +16,24 @@ public interface ThreeTriosModel<C extends Card> {
 
   /**
    * Starts the game with the options provided in the given config file reader.
-   * @param config the file that contains the configuration details for the game
+   * @param gridConfig the file that contains the configuration details for the grid
+   * @param cardDatabase the file that contains the configuration details for the deck of cards
    * @throws IllegalStateException if the game has started or the game is over
-   * @throws IllegalArgumentException if the file associated with the given file reader
-   *      does not follow one of the two acceptable formats.
-   * @throws IllegalArgumentException if the given file reader is null
-   * @throws IllegalArgumentException if the given file reader contains a null file
+   * @throws IllegalArgumentException if the given gridConfig and cardDatabase files are not
+   *      formatted properly
+   * @throws IllegalArgumentException if the gridConfig or cardDatabase file is null
    */
-  void startGame(FileReader config);
+  void startGame(File gridConfig, File cardDatabase);
 
   /**
    * Play the given card from the hand to the chosen grid cell. The card is removed
    * from the hand and placed in the given cell.
+   * @param player the player whose card is being played
    * @param cardIdxInHand a 0-index number representing the card to play from the hand
    * @param row a 0-index number representing the row of the cell to be played to
    * @param col a 0-index number representing the col of the cell to be played to
    * @throws IllegalStateException if the game has not started or the game is over
+   * @throws IllegalArgumentException if player is null
    * @throws IllegalArgumentException if cardIdxInHand < 0 or greater than/equal to
    *      the number of cards in hand
    * @throws IllegalArgumentException if row is < 0 or greater than/equal to the number
@@ -40,7 +43,7 @@ public interface ThreeTriosModel<C extends Card> {
    * @throws IllegalStateException if the cell referred to by row and col is already
    *      occupied by a card
    */
-  void playToGrid(int cardIdxInHand, int row, int col);
+  void playToGrid(Player player, int cardIdxInHand, int row, int col);
 
   /**
    * Returns if the game is over as specified by the implementation

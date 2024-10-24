@@ -3,7 +3,6 @@ package model;
 import player.Player;
 import player.HumanPlayer;
 import java.io.File;
-import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -12,7 +11,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   private GameGrid grid;
   private Player player1;
   private Player player2;
-  private Player currentPlayer;
   private boolean gameStarted;
   private boolean gameOver;
 
@@ -22,9 +20,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   }
 
   @Override
-  public void startGame(FileReader config) {
-    if (config == null) {
-      throw new IllegalArgumentException("Config file reader cannot be null");
+  public void startGame(File gridConfig, File cardDatabase) {
+    if (gridConfig == null || cardDatabase == null) {
+      throw new IllegalArgumentException("Config files cannot be null");
     }
     if (gameStarted) {
       throw new IllegalStateException("The game has already started.");
@@ -32,11 +30,11 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
 
     // Read the grid configuration and card database
     GameGrid gameGrid;
-    List<GameCard> cardDatabase;
+    List<GameCard> deck;
 
     try {
-      gameGrid = ConfigReader.readGridConfig(new File("path to grid config file"));
-      cardDatabase = ConfigReader.readCardDatabase(new File("path to card database file"));
+      gameGrid = ConfigReader.readGridConfig(gridConfig);
+      deck = ConfigReader.readCardDatabase(cardDatabase);
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Error in configuration file: " + e.getMessage());
     }
@@ -46,30 +44,32 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     // Ensure enough cards to fill the grid and players' hands
     int cardCells = grid.countOccupiableCells();
     int requiredCards = cardCells + 1;
-    if (cardDatabase.size() < requiredCards) {
+    if (deck.size() < requiredCards) {
       throw new IllegalArgumentException("Not enough cards to fill the grid and players' hands.");
     }
 
     // Shuffle and deal cards to players
-    Collections.shuffle(cardDatabase);
+    Collections.shuffle(deck);
     int handSize = requiredCards / 2;
-    List<GameCard> p1Hand = new ArrayList<>(cardDatabase.subList(0, handSize));
-    List<GameCard> p2Hand = new ArrayList<>(cardDatabase.subList(handSize, requiredCards));
+    List<GameCard> p1Hand = new ArrayList<>(deck.subList(0, handSize));
+    List<GameCard> p2Hand = new ArrayList<>(deck.subList(handSize, requiredCards));
 
     this.player1 = new HumanPlayer("Player 1", p1Hand);
     this.player2 = new HumanPlayer("Player 2", p2Hand);
-    this.currentPlayer = player1;
     this.gameStarted = true;
     this.gameOver = false;
   }
 
   @Override
-  public void playToGrid(int cardIdxInHand, int row, int col) {
+  public void playToGrid(Player player, int cardIdxInHand, int row, int col) {
     if (!gameStarted) {
       throw new IllegalStateException("Game has not started.");
     }
     if (gameOver) {
       throw new IllegalStateException("Game is over.");
+    }
+    if (player == null) {
+      throw new IllegalArgumentException("The given player is null");
     }
 
     // Validate the move
@@ -81,7 +81,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     }
 
     // Place the card on the grid
-    GameCard chosenCard = currentPlayer.removeCard(cardIdxInHand);
+    GameCard chosenCard = player.removeCard(cardIdxInHand);
     grid.setCell(chosenCard, row, col);
 
     // Handle the battle phase
@@ -91,9 +91,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     if (isGridFull()) {
       gameOver = true;
     }
-
-    // Switch turns
-    currentPlayer = (currentPlayer == player1) ? player2 : player1;
   }
 
   @Override
