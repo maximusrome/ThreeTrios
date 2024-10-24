@@ -7,7 +7,7 @@ package model;
  * occupied by a card. If one of these cells contains a null card, it is empty, but can
  * be occupied. If one of these cells contains a card that is not null, it is occupied.
  */
-final class GameGrid {
+public final class GameGrid {
   private final Cell[][] grid;
 
   // Initializes the grid with the specified number of rows and columns, where each cell
@@ -26,6 +26,21 @@ final class GameGrid {
         grid[row][col] = new Cell(null, types[row][col]);
       }
     }
+  }
+
+  // Returns the number of rows in the grid
+  public int getRowCount() {
+    return grid.length;
+  }
+
+  // Returns the number of columns in the grid
+  public int getColCount() {
+    return grid[0].length;
+  }
+
+  // Returns the type of the cell (whether it's a HOLE or OCCUPIABLE)
+  public CellType getCellType(int row, int col) {
+    return grid[row][col].cellType;
   }
 
   // Sets the card of the given cell to the given card, and
@@ -68,6 +83,23 @@ final class GameGrid {
     HOLE,
     OCCUPIABLE;
 
+  }
+
+  /**
+   * Counts the number of OCCUPIABLE cells in the grid.
+   * This is needed to determine how many cards can be placed on the grid.
+   * @return the number of OCCUPIABLE cells
+   */
+  public int countOccupiableCells() {
+    int count = 0;
+    for (int row = 0; row < grid.length; row++) {
+      for (int col = 0; col < grid[0].length; col++) {
+        if (grid[row][col].cellType == CellType.OCCUPIABLE) {
+          count++;
+        }
+      }
+    }
+    return count;
   }
 
   // Represents a cell in the game grid. If there is no card occupying the cell,

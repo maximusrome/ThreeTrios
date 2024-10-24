@@ -1,46 +1,217 @@
 package model;
 
+import player.Player;
+import player.HumanPlayer;
+import java.io.File;
 import java.io.FileReader;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-import player.Player;
-
-/**
- * A classic version of the Three Trios game.
- */
 public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   private GameGrid grid;
-  private List<GameCard> p1Hand;
-  private List<GameCard> p2Hand;
+  private Player player1;
+  private Player player2;
+  private Player currentPlayer;
+  private boolean gameStarted;
+  private boolean gameOver;
+
+  public ClassicThreeTriosModel() {
+    this.gameStarted = false;
+    this.gameOver = false;
+  }
 
   @Override
   public void startGame(FileReader config) {
-    // stub
+    if (config == null) {
+      throw new IllegalArgumentException("Config file reader cannot be null");
+    }
+    if (gameStarted) {
+      throw new IllegalStateException("The game has already started.");
+    }
+
+    // Read the grid configuration and card database
+    GameGrid gameGrid;
+    List<GameCard> cardDatabase;
+
+    try {
+      gameGrid = ConfigReader.readGridConfig(new File("path to grid config file"));
+      cardDatabase = ConfigReader.readCardDatabase(new File("path to card database file"));
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Error in configuration file: " + e.getMessage());
+    }
+
+    this.grid = gameGrid;
+
+    // Ensure enough cards to fill the grid and players' hands
+    int cardCells = grid.countOccupiableCells();
+    int requiredCards = cardCells + 1;
+    if (cardDatabase.size() < requiredCards) {
+      throw new IllegalArgumentException("Not enough cards to fill the grid and players' hands.");
+    }
+
+    // Shuffle and deal cards to players
+    Collections.shuffle(cardDatabase);
+    int handSize = requiredCards / 2;
+    List<GameCard> p1Hand = new ArrayList<>(cardDatabase.subList(0, handSize));
+    List<GameCard> p2Hand = new ArrayList<>(cardDatabase.subList(handSize, requiredCards));
+
+    this.player1 = new HumanPlayer("Player 1", p1Hand);
+    this.player2 = new HumanPlayer("Player 2", p2Hand);
+    this.currentPlayer = player1;
+    this.gameStarted = true;
+    this.gameOver = false;
   }
 
   @Override
   public void playToGrid(int cardIdxInHand, int row, int col) {
-    // stub
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not started.");
+    }
+    if (gameOver) {
+      throw new IllegalStateException("Game is over.");
+    }
+
+    // Validate the move
+    if (row < 0 || row >= grid.getRowCount() || col < 0 || col >= grid.getColCount()) {
+      throw new IllegalArgumentException("Invalid row/column.");
+    }
+    if (grid.getCard(row, col) != null) {
+      throw new IllegalStateException("Cell is already occupied.");
+    }
+
+    // Place the card on the grid
+    GameCard chosenCard = currentPlayer.removeCard(cardIdxInHand);
+    grid.setCell(chosenCard, row, col);
+
+    // Handle the battle phase
+    handleBattle(chosenCard, row, col);
+
+    // Check for game-over condition
+    if (isGridFull()) {
+      gameOver = true;
+    }
+
+    // Switch turns
+    currentPlayer = (currentPlayer == player1) ? player2 : player1;
   }
 
   @Override
   public boolean isGameOver() {
-    return false;
+    return gameOver;
   }
 
   @Override
   public Player winningPlayer() {
-    return null;
+    if (!gameOver) {
+      throw new IllegalStateException("The game is still ongoing.");
+    }
+
+    int p1Score = countPlayerCardsOnGrid(player1);
+    int p2Score = countPlayerCardsOnGrid(player2);
+
+    if (p1Score > p2Score) {
+      return player1;
+    } else if (p2Score > p1Score) {
+      return player2;
+    } else {
+      return null; // Game is a tie
+    }
   }
 
   @Override
   public List<GameCard> getPlayerHand(Player player) {
-    return null;
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not started.");
+    }
+    return player.getHand();
   }
 
   @Override
   public GameCard[][] getGameGrid() {
-    return new GameCard[0][];
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not started.");
+    }
+
+    int rows = grid.getRowCount();
+    int cols = grid.getColCount();
+    GameCard[][] gridState = new GameCard[rows][cols];
+    for (int row = 0; row < rows; row++) {
+      for (int col = 0; col < cols; col++) {
+        gridState[row][col] = grid.getCard(row, col);
+      }
+    }
+    return gridState;
   }
 
+  private boolean isGridFull() {
+    for (int row = 0; row < grid.getRowCount(); row++) {
+      for (int col = 0; col < grid.getColCount(); col++) {
+        if (grid.getCard(row, col) == null && grid.getCellType(row, col) == GameGrid.CellType.OCCUPIABLE) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  private int countPlayerCardsOnGrid(Player player) {
+    int count = 0;
+    for (int row = 0; row < grid.getRowCount(); row++) {
+      for (int col = 0; col < grid.getColCount(); col++) {
+        GameCard card = grid.getCard(row, col);
+        if (card != null && player.getHand().contains(card)) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  // Handles the battle phase and combo step
+  private void handleBattle(GameCard placedCard, int row, int col) {
+    int[][] directions = {
+            {-1, 0}, // North
+            {1, 0},  // South
+            {0, -1}, // West
+            {0, 1}   // East
+    };
+
+    CardValue[] placedCardValues = {placedCard.north, placedCard.south, placedCard.west, placedCard.east};
+
+    for (int i = 0; i < directions.length; i++) {
+      int newRow = row + directions[i][0];
+      int newCol = col + directions[i][1];
+
+      if (newRow >= 0 && newRow < grid.getRowCount() && newCol >= 0 && newCol < grid.getColCount()) {
+        GameCard adjacentCard = grid.getCard(newRow, newCol);
+
+        // Check for opponent's card and perform battle
+        if (adjacentCard != null && !currentPlayer.getHand().contains(adjacentCard)) {
+          CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
+
+          if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
+            grid.setCell(placedCard, newRow, newCol);
+            handleCombo(newRow, newCol);  // Trigger combo step
+          }
+        }
+      }
+    }
+  }
+
+  // Recursive combo logic
+  private void handleCombo(int row, int col) {
+    GameCard comboCard = grid.getCard(row, col);
+    handleBattle(comboCard, row, col);  // Recurse for combo step
+  }
+
+  private CardValue getOppositeDirectionValue(GameCard card, int directionIndex) {
+    switch (directionIndex) {
+      case 0: return card.south;  // North direction, compare with South
+      case 1: return card.north;  // South direction, compare with North
+      case 2: return card.east;   // West direction, compare with East
+      case 3: return card.west;   // East direction, compare with West
+      default: throw new IllegalArgumentException("Invalid direction index");
+    }
+  }
 }
