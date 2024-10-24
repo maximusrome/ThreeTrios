@@ -82,7 +82,11 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
 
     // Place the card on the grid
     GameCard chosenCard = player.removeCard(cardIdxInHand);
-    grid.setCell(chosenCard, row, col);
+    try {
+      grid.setCell(chosenCard, row, col);
+    } catch (IllegalArgumentException | IllegalStateException e) {
+      throw new IllegalStateException("Could not play card to grid: " + e.getMessage());
+    }
 
     // Handle the battle phase
     handleBattle(chosenCard, row, col);

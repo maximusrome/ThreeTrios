@@ -45,8 +45,16 @@ public final class GameGrid {
 
   // Sets the card of the given cell to the given card, and
   // throws an IllegalStateException if the given cell is a hole
+  // throws an IllegalArgumentException if the given row and col do not correspond
+  // to a cell in the grid
   void setCell(GameCard card, int row, int col) {
-    Cell cell = grid[row][col];
+    Cell cell;
+    try {
+      cell = grid[row][col];
+    } catch (IndexOutOfBoundsException e) {
+      throw new IllegalArgumentException(
+              "Given row and col do not correspond to a cell in the grid");
+    }
     if (cell.cellType == CellType.HOLE) {
       throw new IllegalStateException("Cannot set the card of a hole");
     } else {
