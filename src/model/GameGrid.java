@@ -58,17 +58,9 @@ final class GameGrid {
     return copy;
   }
 
-  // Returns a copy of the card occupying the given cell or null if there isn't one
+  // Returns the card occupying the given cell or null if there isn't one
   GameCard getCard(int row, int col) {
-    GameCard card = grid[row][col].card;
-    if (card != null) {
-      // I don't like this because of the -1 cardId. Thought it was better than copying
-      // over the id, might not even want to return a copy but rather the card itself
-      // however this might allow for mutation?
-      return new GameCard(-1, card.north, card.south, card.east, card.west);
-    } else {
-      return null;
-    }
+    return grid[row][col].card;
   }
 
   // Represents whether a cell is occupiable or not

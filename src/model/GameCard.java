@@ -6,32 +6,37 @@ package model;
  * correspond to their positioning on the card
  */
 final class GameCard implements Card {
-  private static int nextId = 1;
-  // INVARIANT: cardId is always unique amongst all other cards
-  final int cardId;
+  final String cardName;
   final CardValue north;
   final CardValue south;
   final CardValue east;
   final CardValue west;
 
-  // Produces a GameCard with an auto-incremented id, and the given north, south, east,
-  // and west values. Throws an IllegalArgumentException if any of the given CardValues are null
-  GameCard(int cardId, CardValue north, CardValue south, CardValue east, CardValue west) {
-    if (north == null || south == null || east == null || west == null) {
+  // Produces a GameCard with a name, and the given north, south, east,
+  // and west values. Throws an IllegalArgumentException if any of the given CardValues or the name
+  // is null
+  GameCard(String cardName, CardValue north, CardValue south, CardValue east, CardValue west) {
+    if (cardName == null || north == null || south == null || east == null || west == null) {
       throw new IllegalArgumentException("North, south, east, or west are null");
     }
-    this.cardId = nextId++;
+    this.cardName = cardName;
     this.north = north;
     this.south = south;
     this.east = east;
     this.west = west;
   }
 
-  @Override
+  /**
+   * Prints the four values for each card.
+   * The String produced follows this format:
+   * cardName north south east west
+   * @return a String representation of the card
+   */
   public String toString() {
-    return this.north.getAbbrev() + "\n"
-            + this.south.getAbbrev() + "\n"
-            + this.east.getAbbrev() + "\n"
-            + this.west.getAbbrev() + "\n";
+    return this.cardName + " "
+            + this.north.getAbbrev() + " "
+            + this.south.getAbbrev() + " "
+            + this.east.getAbbrev() + " "
+            + this.west.getAbbrev() + " ";
   }
 }

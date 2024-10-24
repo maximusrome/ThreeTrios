@@ -2,7 +2,9 @@ package model;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /**
@@ -10,7 +12,7 @@ import java.util.Scanner;
  */
 class ConfigReader {
 
-  // Scans through the given file and produces a GameGrid according to the options specified
+  // Scans through the given file and produces a GameGrid according to the options specified.
   // Throws an IllegalArgumentException if the file is not formatted properly or if the file
   // could not be found. The file should follow this format:
   // ROWS COLS
@@ -58,6 +60,54 @@ class ConfigReader {
     }
   }
 
+  // Scans through the given file and produces a List of GameCard according to the
+  // options specified. Throws an IllegalArgumentException if the file is not formatted
+  // properly or if the file could not be found. The file should follow this format:
+  // CARD_NAME NORTH SOUTH EAST WEST
+  // CARD_NAME NORTH SOUTH EAST WEST
+  // CARD_NAME NORTH SOUTH EAST WEST
+  // ...
+  // TODO: If one of the card names is removed from the carddatabase file but
+  //    its associated values remain, does not catch that issue, instead it is caught
+  //    in the CardValue enum class however should be caught here and throw an
+  //    IllegalArgumentException
+  static List<GameCard> readCardDatabase(File cardDatabase) {
+    List<GameCard> cards = new ArrayList<GameCard>();
+    try (Scanner scanner = new Scanner(cardDatabase)) {
+      cards.add(makeCard(scanner));
+      while (scanner.hasNextLine()) {
+        scanner.nextLine();
+        cards.add(makeCard(scanner));
+      }
+      return cards;
+    } catch (FileNotFoundException e) {
+      throw new IllegalArgumentException("File could not be found");
+    } catch (NumberFormatException e) {
+      throw new IllegalArgumentException("Config file is not formatted properly");
+    }
+  }
+
+  // Constructs a GameCard with the values scanned by the given Scanner
+  private static GameCard makeCard(Scanner scanner) {
+    String cardName = tryNext(scanner);
+    CardValue north = CardValue.getByAbbrev(tryNext(scanner));
+    CardValue south = CardValue.getByAbbrev(tryNext(scanner));
+    CardValue east = CardValue.getByAbbrev(tryNext(scanner));
+    CardValue west = CardValue.getByAbbrev(tryNext(scanner));
+    return new GameCard(cardName, north, south, east, west);
+  }
+
+  // Returns the next String if there is one, and throws an IllegalArgumentException if not
+  private static String tryNext(Scanner scanner) {
+    String next;
+    try {
+      next = scanner.next();
+    } catch (NoSuchElementException e) {
+      throw new IllegalArgumentException("Config file is not formatted properly");
+    }
+    return next;
+  }
+
   // Advances this scanner past the current line if there is another,
   // and throws an IllegalArgumentException if not
   private static String tryNextLine(Scanner scanner) {
@@ -75,10 +125,6 @@ class ConfigReader {
     } else {
       throw new IllegalArgumentException("Config file is not formatted properly");
     }
-  }
-
-  static List<GameCard> readCardDatabase(File cardDatabase) {
-    return null; //TODO: implement this
   }
 
 }

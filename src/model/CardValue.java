@@ -32,4 +32,15 @@ enum CardValue {
   public int getValue() {
     return value;
   }
+
+  // Returns the CardValue associated with the given abbreviation
+  // Throws an IllegalArgumentException if there does not exist any such CardValue
+  public static CardValue getByAbbrev(String abbrev) {
+    for (CardValue val : CardValue.values()) {
+      if (val.getAbbrev().equals(abbrev)) {
+        return val;
+      }
+    }
+    throw new IllegalArgumentException("No enum constant with value " + abbrev);
+  }
 }
