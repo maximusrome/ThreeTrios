@@ -11,6 +11,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   private GameGrid grid;
   private Player player1;
   private Player player2;
+  private List<GameCard> player1Cards;
+  private List<GameCard> player2Cards;
   private boolean gameStarted;
   private boolean gameOver;
 
@@ -188,6 +190,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
         GameCard adjacentCard = grid.getCard(newRow, newCol);
 
         // Check for opponent's card and perform battle
+        /* uses currentPlayer meaning wont compile
         if (adjacentCard != null && !currentPlayer.getHand().contains(adjacentCard)) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
 
@@ -196,6 +199,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
             handleCombo(newRow, newCol);  // Trigger combo step
           }
         }
+         */
       }
     }
   }

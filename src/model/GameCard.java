@@ -37,6 +37,6 @@ public final class GameCard implements Card {
             + this.north.getAbbrev() + " "
             + this.south.getAbbrev() + " "
             + this.east.getAbbrev() + " "
-            + this.west.getAbbrev() + " ";
+            + this.west.getAbbrev();
   }
 }
