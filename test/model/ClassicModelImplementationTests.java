@@ -33,7 +33,7 @@ public class ClassicModelImplementationTests {
   // Doesn't actually test anything, just printing to console for now
   @Test
   public void testGridConfig() {
-    String path = "docs" + File.separator + "gridconfig";
+    String path = "docs" + File.separator + "grid-three-by-three-holes-and-occupiable";
     GameGrid grid = ConfigReader.readGridConfig(new File(path));
     System.out.println(grid);
   }
@@ -51,7 +51,7 @@ public class ClassicModelImplementationTests {
   // Doesn't actually test anything, just printing to console for now
   @Test
   public void testCardDatabase() {
-    String path = "docs" + File.separator + "carddatabase";
+    String path = "docs" + File.separator + "card-database-seven-cards";
     List<GameCard> cards = ConfigReader.readCardDatabase(new File(path));
     System.out.println(listToString(cards));
   }

@@ -93,9 +93,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     GameCard chosenCard;
     // Place the card on the grid
     if (color == Color.RED) {
-      chosenCard = player1.removeCard(cardIdxInHand);
+      chosenCard = player1.removeCardFromHand(cardIdxInHand);
     } else if (color == Color.BLUE) {
-      chosenCard = player2.removeCard(cardIdxInHand);
+      chosenCard = player2.removeCardFromHand(cardIdxInHand);
     } else {
       throw new IllegalArgumentException("Color must be red or blue");
     }
@@ -121,8 +121,11 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
 
   @Override
   public Color winningPlayer() {
-    if (!gameOver || !gameStarted) {
-      throw new IllegalStateException("The game has not begun or is still ongoing");
+    if (!gameStarted) {
+      throw new IllegalStateException("The game has not started.");
+    }
+    if (!gameOver) {
+      throw new IllegalStateException("The game has not yet ended.");
     }
 
     int p1Score = countPlayerCardsOnGrid(player1);

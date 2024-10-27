@@ -67,7 +67,7 @@ class ConfigReader {
   // CARD_NAME NORTH SOUTH EAST WEST
   // CARD_NAME NORTH SOUTH EAST WEST
   // ...
-  // TODO: If one of the card names is removed from the carddatabase file but
+  // TODO: If one of the card names is removed from the card-database-seven-cards file but
   //    its associated values remain, does not catch that issue, instead it is caught
   //    in the CardValue enum class however should be caught here and throw an
   //    IllegalArgumentException

@@ -18,12 +18,12 @@ public class HumanPlayer implements Player {
   private final Scanner scanner;
 
   /**
-   * Creates a new human player with a given name and hand of cards.
-   * @param color the name of the player
+   * Creates a new human player with a given color.
+   * @param color the player's color
    */
   public HumanPlayer(Color color) {
     if (color == null) {
-      throw new IllegalArgumentException("Name or hand cannot be null");
+      throw new IllegalArgumentException("Color cannot be null");
     }
     this.hand = new ArrayList<GameCard>();
     this.color = color;
@@ -48,6 +48,8 @@ public class HumanPlayer implements Player {
     return hand;
   }
 
+  // Should catch scanner errors if there is not another int, also shouldn't throw exception,
+  // instead should keep checking for a new index
   @Override
   public int chooseCardIndex() {
     System.out.println(color + ", choose a card to play (0-" + (hand.size() - 1) + "): ");
@@ -70,13 +72,14 @@ public class HumanPlayer implements Player {
   }
 
   @Override
-  public GameCard removeCard(int index) {
-    return hand.remove(index);
-  }
-
-  @Override
-  public void addCard(GameCard card) {
-    hand.add(card);
+  public GameCard removeCardFromHand(int index) {
+    GameCard removed;
+    try {
+      return hand.remove(index);
+    } catch (IndexOutOfBoundsException e) {
+      throw new IllegalArgumentException(
+              "The given index is not associated with a card in the player's hand");
+    }
   }
 
   @Override
