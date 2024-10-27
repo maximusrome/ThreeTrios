@@ -82,14 +82,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
       throw new IllegalArgumentException("The given color is null");
     }
 
-    // Validate the move
-    if (row < 0 || row >= grid.getRowCount() || col < 0 || col >= grid.getColCount()) {
-      throw new IllegalArgumentException("Invalid row/column.");
-    }
-    if (grid.getCard(row, col) != null) {
-      throw new IllegalStateException("Cell is already occupied.");
-    }
-
     GameCard chosenCard;
     // Place the card on the grid
     if (color == Color.RED) {
