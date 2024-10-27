@@ -155,20 +155,11 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   }
 
   @Override
-  public GameCard[][] getGameGrid() {
+  public GameGrid getGameGrid() {
     if (!gameStarted) {
       throw new IllegalStateException("Game has not started.");
     }
-
-    int rows = grid.getRowCount();
-    int cols = grid.getColCount();
-    GameCard[][] gridState = new GameCard[rows][cols];
-    for (int row = 0; row < rows; row++) {
-      for (int col = 0; col < cols; col++) {
-        gridState[row][col] = grid.getCard(row, col);
-      }
-    }
-    return gridState;
+    return grid.copyGrid();
   }
 
   private int countPlayerCardsOnGrid(Player player) {

@@ -3,7 +3,7 @@ package model;
 /**
  * Representation of the different values associated with cards in the game of Three Trios.
  */
-enum CardValue {
+public enum CardValue {
   ONE("1", 1),
   TWO("2", 2),
   THREE("3", 3),

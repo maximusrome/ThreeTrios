@@ -53,7 +53,7 @@ public final class GameGrid {
   // throws an IllegalStateException if the given cell is a hole
   // throws an IllegalArgumentException if the given row and col do not correspond
   // to a cell in the grid
-  void setCell(GameCard card, int row, int col) {
+  public void setCell(GameCard card, int row, int col) {
     Cell cell;
     try {
       cell = grid[row][col];
@@ -69,7 +69,7 @@ public final class GameGrid {
   }
 
   // Returns a copy of this grid
-  GameGrid copyGrid() {
+  public GameGrid copyGrid() {
     int rows = grid.length;
     int cols = grid[0].length;
     CellType[][] types = new CellType[rows][cols];

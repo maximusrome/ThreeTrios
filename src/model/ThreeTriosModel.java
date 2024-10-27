@@ -74,11 +74,10 @@ public interface ThreeTriosModel<C extends Card> {
 
   /**
    * Returns a copy of the game grid
-   * @return a new 2-dimensional array containing the state of each cell
-   *    in the game grid.
+   * @return a copy of the game grid
    * @throws IllegalStateException if the game has not started
    */
-  GameCard[][] getGameGrid();
+  GameGrid getGameGrid();
 
   /**
    * Returns a deck of cards with randomized values

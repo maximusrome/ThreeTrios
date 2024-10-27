@@ -5,6 +5,7 @@ import org.junit.Test;
 import java.awt.*;
 import java.io.File;
 
+import model.CardValue;
 import model.ClassicThreeTriosModel;
 import model.ThreeTriosModel;
 
@@ -33,8 +34,8 @@ public class ModelInterfaceTests {
   // Ensures that a valid call to startGame initializes the game grid and player's hands properly
   @Test
   public void validStartGame() {
-    Assert.assertEquals(3, modelStarted3By3.getGameGrid().length);
-    Assert.assertEquals(3, modelStarted3By3.getGameGrid()[0].length);
+    Assert.assertEquals(3, modelStarted3By3.getGameGrid().getRowCount());
+    Assert.assertEquals(3, modelStarted3By3.getGameGrid().getColCount());
     Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.RED).size());
     Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.BLUE).size());
   }
@@ -77,13 +78,15 @@ public class ModelInterfaceTests {
     modelNotStarted.startGame(gridConfig3By3, badCardDb);
   }
 
-  // Need to test further to really make sure that the right card is being played, also
-  // noticed that the hand holds different cards with each run of the test due to shuffling,
-  // so it would be nice to have a method that takes in a random object for predictability
+  // Need to use some sort of seeded model here to predict values.
   @Test
   public void initialPlayToGrid() {
     modelStarted3By3.playToGrid(Color.RED, 0, 0, 1);
     Assert.assertEquals(1, modelStarted3By3.getPlayerHand(Color.RED).size());
-    Assert.assertTrue(modelStarted3By3.getGameGrid()[0][1] != null);
+    Assert.assertNotNull(modelStarted3By3.getGameGrid().getCard(0, 1));
+    Assert.assertEquals(CardValue.ONE, modelStarted3By3.getGameGrid().getCard(0, 1).north);
+    Assert.assertEquals(CardValue.ONE, modelStarted3By3.getGameGrid().getCard(0, 1).south);
+    Assert.assertEquals(CardValue.ONE, modelStarted3By3.getGameGrid().getCard(0, 1).east);
+    Assert.assertEquals(CardValue.ONE, modelStarted3By3.getGameGrid().getCard(0, 1).west);
   }
 }

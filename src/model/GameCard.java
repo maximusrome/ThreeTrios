@@ -12,10 +12,10 @@ import java.util.Random;
 
 public final class GameCard implements Card {
   final String cardName;
-  final CardValue north;
-  final CardValue south;
-  final CardValue east;
-  final CardValue west;
+  public final CardValue north;
+  public final CardValue south;
+  public final CardValue east;
+  public final CardValue west;
 
   // Produces a GameCard with a name, and the given north, south, east,
   // and west values. Throws an IllegalArgumentException if any of the given CardValues or the name
