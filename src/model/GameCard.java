@@ -9,6 +9,7 @@ import java.util.Random;
  * four values: north, south, east, and west. These values
  * correspond to their positioning on the card
  */
+
 public final class GameCard implements Card {
   final String cardName;
   final CardValue north;
@@ -42,33 +43,6 @@ public final class GameCard implements Card {
             + this.south.getAbbrev() + " "
             + this.east.getAbbrev() + " "
             + this.west.getAbbrev();
-  }
-
-  @Override
-  public List<GameCard> getRandomDeck(int size) {
-    Random rand = new Random();
-    List<GameCard> deck = new ArrayList<GameCard>();
-    for (int length = 0; length < size; length++) {
-      deck.add(new GameCard("length",
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1)));
-    }
-    return deck;
-  }
-
-  @Override
-  public List<GameCard> getRandomDeck(int size, Random rand) {
-    List<GameCard> deck = new ArrayList<GameCard>();
-    for (int length = 0; length < size; length++) {
-      deck.add(new GameCard("length",
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1)));
-    }
-  return deck;
   }
 
 }

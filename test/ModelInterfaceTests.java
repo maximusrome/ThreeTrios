@@ -4,22 +4,17 @@ import org.junit.Test;
 
 import java.awt.*;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
 
 import model.ClassicThreeTriosModel;
-import model.GameCard;
-import model.GameGrid;
 import model.ThreeTriosModel;
-import player.HumanPlayer;
-import player.Player;
+
 
 /**
  * Tests for behaviors of the ThreeTriosModel interface.
  */
 public class ModelInterfaceTests {
 
-  ThreeTriosModel<GameCard> modelStarted3By3;
+  ThreeTriosModel modelStarted3By3;
 
   @Before
   public void init() {

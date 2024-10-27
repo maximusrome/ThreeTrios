@@ -8,6 +8,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   private GameGrid grid;
@@ -93,8 +94,10 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     // Place the card on the grid
     if (color == Color.RED) {
       chosenCard = player1.removeCard(cardIdxInHand);
-    } else {
+    } else if (color == Color.BLUE) {
       chosenCard = player2.removeCard(cardIdxInHand);
+    } else {
+      throw new IllegalArgumentException("Color must be red or blue");
     }
     try {
       grid.setCell(chosenCard, row, col);
@@ -117,18 +120,18 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   }
 
   @Override
-  public Player winningPlayer() {
-    if (!gameOver) {
-      throw new IllegalStateException("The game is still ongoing.");
+  public Color winningPlayer() {
+    if (!gameOver || !gameStarted) {
+      throw new IllegalStateException("The game has not begun or is still ongoing");
     }
 
     int p1Score = countPlayerCardsOnGrid(player1);
     int p2Score = countPlayerCardsOnGrid(player2);
 
     if (p1Score > p2Score) {
-      return player1;
+      return Color.RED;
     } else if (p2Score > p1Score) {
-      return player2;
+      return Color.BLUE;
     } else {
       return null; // Game is a tie
     }
@@ -141,8 +144,10 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     }
     if (color == Color.RED) {
       return player1.getHand();
-    } else {
+    } else if (color == Color.BLUE) {
       return player2.getHand();
+    } else {
+      throw new IllegalArgumentException("Color must be red or blue");
     }
   }
 
@@ -223,5 +228,32 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
       case 3: return card.west;   // East direction, compare with West
       default: throw new IllegalArgumentException("Invalid direction index");
     }
+  }
+
+  @Override
+  public List<GameCard> getRandomDeck(int size) {
+    Random rand = new Random();
+    List<GameCard> deck = new ArrayList<GameCard>();
+    for (int length = 0; length < size; length++) {
+      deck.add(new GameCard("length",
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1)));
+    }
+    return deck;
+  }
+
+  @Override
+  public List<GameCard> getRandomDeck(int size, Random rand) {
+    List<GameCard> deck = new ArrayList<GameCard>();
+    for (int length = 0; length < size; length++) {
+      deck.add(new GameCard("length",
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1)));
+    }
+    return deck;
   }
 }

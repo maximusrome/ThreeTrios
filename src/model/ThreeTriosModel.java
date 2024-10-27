@@ -2,9 +2,8 @@ package model;
 
 import java.awt.*;
 import java.io.File;
-import java.io.FileReader;
 import java.util.List;
-import player.Player;
+import java.util.Random;
 
 /**
  * Behaviors for a game of ThreeTrios.
@@ -24,9 +23,7 @@ public interface ThreeTriosModel<C extends Card> {
    *      formatted properly
    * @throws IllegalArgumentException if the initial game state defined in the config files
    *      is not a valid game state meaning that there are not enough cards to fill
-   *      the grids and players hands
-   * @throws IllegalArgumentException if the number of cells in the grid defined in the config
-   *      files is not odd
+   *      the grids and players hands or the number of cells in the grid is not odd
    * @throws IllegalArgumentException if the gridConfig or cardDatabase file is null
    */
   void startGame(File gridConfig, File cardDatabase);
@@ -39,7 +36,7 @@ public interface ThreeTriosModel<C extends Card> {
    * @param row a 0-index number representing the row of the cell to be played to
    * @param col a 0-index number representing the col of the cell to be played to
    * @throws IllegalStateException if the game has not started or the game is over
-   * @throws IllegalArgumentException if color is null
+   * @throws IllegalArgumentException if color is null or color is not either red or blue
    * @throws IllegalArgumentException if cardIdxInHand < 0 or greater than/equal to
    *      the number of cards in hand
    * @throws IllegalArgumentException if row is < 0 or greater than/equal to the number
@@ -59,11 +56,11 @@ public interface ThreeTriosModel<C extends Card> {
   boolean isGameOver();
 
   /**
-   * Returns the currently winning player.Player, or null if the two players are tied
-   * @return the winning player.Player, or null
-   * @throws IllegalStateException if the game has not started
+   * Returns the color of the currently winning Player
+   * @return the color of the winning player, or null if it is a tie
+   * @throws IllegalStateException if the game has not started or the game has not ended
    */
-  Player winningPlayer();
+  Color winningPlayer();
 
   /**
    * Returns a copy of the given players hand in the game
@@ -71,6 +68,7 @@ public interface ThreeTriosModel<C extends Card> {
    * @return a new list containing the cards in the given player's
    *    hand in the same order as in the current state of the game.
    * @throws IllegalStateException if the game has not started
+   * @throws IllegalArgumentException if color is null or is not either red or blue
    */
   List<GameCard> getPlayerHand(Color color);
 
@@ -81,5 +79,22 @@ public interface ThreeTriosModel<C extends Card> {
    * @throws IllegalStateException if the game has not started
    */
   GameCard[][] getGameGrid();
+
+  /**
+   * Returns a deck of cards with randomized values
+   *
+   * @param size the number of cards in the requested deck
+   * @return the list of randomized cards
+   */
+  public List<? extends Card> getRandomDeck(int size);
+
+  /**
+   * Returns a deck of cards with randomized values determined by the given rand object
+   * @param size the number of cards in the requested deck
+   * @param rand the random object used to generate the randomized cards
+   * @return the list of randomized cards
+   */
+  public List<? extends Card> getRandomDeck(int size, Random rand);
+
 
 }
