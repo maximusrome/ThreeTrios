@@ -2,6 +2,8 @@ package model;
 
 import player.Player;
 import player.HumanPlayer;
+
+import java.awt.*;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,8 +28,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     if (gridConfig == null || cardDatabase == null) {
       throw new IllegalArgumentException("Config files cannot be null");
     }
-    if (gameStarted) {
-      throw new IllegalStateException("The game has already started.");
+    if (gameStarted || gameOver) {
+      throw new IllegalStateException("The game has already started or the game is over");
     }
 
     // Read the grid configuration and card database
@@ -45,6 +47,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
 
     // Ensure enough cards to fill the grid and players' hands
     int cardCells = grid.countOccupiableCells();
+    if (cardCells % 2 == 0) {
+      throw new IllegalArgumentException("Number of cells in grid must be odd.");
+    }
     int requiredCards = cardCells + 1;
     if (deck.size() < requiredCards) {
       throw new IllegalArgumentException("Not enough cards to fill the grid and players' hands.");
@@ -56,22 +61,24 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     List<GameCard> p1Hand = new ArrayList<>(deck.subList(0, handSize));
     List<GameCard> p2Hand = new ArrayList<>(deck.subList(handSize, requiredCards));
 
-    this.player1 = new HumanPlayer("Player 1", p1Hand);
-    this.player2 = new HumanPlayer("Player 2", p2Hand);
+    this.player1 = new HumanPlayer(Color.RED);
+    player1.setHand(p1Hand);
+    this.player2 = new HumanPlayer(Color.BLUE);
+    player2.setHand(p2Hand);
     this.gameStarted = true;
     this.gameOver = false;
   }
 
   @Override
-  public void playToGrid(Player player, int cardIdxInHand, int row, int col) {
+  public void playToGrid(Color color, int cardIdxInHand, int row, int col) {
     if (!gameStarted) {
       throw new IllegalStateException("Game has not started.");
     }
     if (gameOver) {
       throw new IllegalStateException("Game is over.");
     }
-    if (player == null) {
-      throw new IllegalArgumentException("The given player is null");
+    if (color == null) {
+      throw new IllegalArgumentException("The given color is null");
     }
 
     // Validate the move
@@ -82,8 +89,13 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
       throw new IllegalStateException("Cell is already occupied.");
     }
 
+    GameCard chosenCard;
     // Place the card on the grid
-    GameCard chosenCard = player.removeCard(cardIdxInHand);
+    if (color == Color.RED) {
+      chosenCard = player1.removeCard(cardIdxInHand);
+    } else {
+      chosenCard = player2.removeCard(cardIdxInHand);
+    }
     try {
       grid.setCell(chosenCard, row, col);
     } catch (IllegalArgumentException | IllegalStateException e) {
@@ -94,7 +106,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     handleBattle(chosenCard, row, col);
 
     // Check for game-over condition
-    if (isGridFull()) {
+    if (grid.isGridFull()) {
       gameOver = true;
     }
   }
@@ -123,11 +135,15 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   }
 
   @Override
-  public List<GameCard> getPlayerHand(Player player) {
+  public List<GameCard> getPlayerHand(Color color) {
     if (!gameStarted) {
       throw new IllegalStateException("Game has not started.");
     }
-    return player.getHand();
+    if (color == Color.RED) {
+      return player1.getHand();
+    } else {
+      return player2.getHand();
+    }
   }
 
   @Override
@@ -145,17 +161,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
       }
     }
     return gridState;
-  }
-
-  private boolean isGridFull() {
-    for (int row = 0; row < grid.getRowCount(); row++) {
-      for (int col = 0; col < grid.getColCount(); col++) {
-        if (grid.getCard(row, col) == null && grid.getCellType(row, col) == GameGrid.CellType.OCCUPIABLE) {
-          return false;
-        }
-      }
-    }
-    return true;
   }
 
   private int countPlayerCardsOnGrid(Player player) {

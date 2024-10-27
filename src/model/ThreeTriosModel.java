@@ -1,5 +1,6 @@
 package model;
 
+import java.awt.*;
 import java.io.File;
 import java.io.FileReader;
 import java.util.List;
@@ -21,6 +22,11 @@ public interface ThreeTriosModel<C extends Card> {
    * @throws IllegalStateException if the game has started or the game is over
    * @throws IllegalArgumentException if the given gridConfig and cardDatabase files are not
    *      formatted properly
+   * @throws IllegalArgumentException if the initial game state defined in the config files
+   *      is not a valid game state meaning that there are not enough cards to fill
+   *      the grids and players hands
+   * @throws IllegalArgumentException if the number of cells in the grid defined in the config
+   *      files is not odd
    * @throws IllegalArgumentException if the gridConfig or cardDatabase file is null
    */
   void startGame(File gridConfig, File cardDatabase);
@@ -28,12 +34,12 @@ public interface ThreeTriosModel<C extends Card> {
   /**
    * Play the given card from the hand to the chosen grid cell. The card is removed
    * from the hand and placed in the given cell.
-   * @param player the player whose card is being played
+   * @param color the color associated with the player who is playing the card
    * @param cardIdxInHand a 0-index number representing the card to play from the hand
    * @param row a 0-index number representing the row of the cell to be played to
    * @param col a 0-index number representing the col of the cell to be played to
    * @throws IllegalStateException if the game has not started or the game is over
-   * @throws IllegalArgumentException if player is null
+   * @throws IllegalArgumentException if color is null
    * @throws IllegalArgumentException if cardIdxInHand < 0 or greater than/equal to
    *      the number of cards in hand
    * @throws IllegalArgumentException if row is < 0 or greater than/equal to the number
@@ -43,7 +49,7 @@ public interface ThreeTriosModel<C extends Card> {
    * @throws IllegalStateException if the cell referred to by row and col is already
    *      occupied by a card
    */
-  void playToGrid(Player player, int cardIdxInHand, int row, int col);
+  void playToGrid(Color color, int cardIdxInHand, int row, int col);
 
   /**
    * Returns if the game is over as specified by the implementation
@@ -61,12 +67,12 @@ public interface ThreeTriosModel<C extends Card> {
 
   /**
    * Returns a copy of the given players hand in the game
-   * @param player the player whose hand is being copied
+   * @param color the color associated with the player whose hand is to be copied
    * @return a new list containing the cards in the given player's
    *    hand in the same order as in the current state of the game.
    * @throws IllegalStateException if the game has not started
    */
-  List<GameCard> getPlayerHand(Player player);
+  List<GameCard> getPlayerHand(Color color);
 
   /**
    * Returns a copy of the game grid

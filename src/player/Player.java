@@ -2,6 +2,8 @@ package player;
 
 import model.GameCard;
 import model.GameGrid;
+
+import java.awt.*;
 import java.util.List;
 
 /**
@@ -11,10 +13,16 @@ import java.util.List;
 public interface Player {
 
   /**
-   * Gets the name of the player (e.g., "Player 1", "Player 2").
+   * Sets the hand of the Player to the given list of cards
+   * @param hand the given list of cards
+   */
+  public void setHand(List<GameCard> hand);
+
+  /**
+   * Gets the color of the player (e.g., "Red", "Blue").
    * @return the name of the player
    */
-  String getName();
+  Color getColor();
 
   /**
    * Gets the current hand of cards the player holds.

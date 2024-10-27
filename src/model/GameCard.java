@@ -1,5 +1,9 @@
 package model;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 /**
  * Representation of a card in the game of Three Trios that has
  * four values: north, south, east, and west. These values
@@ -39,4 +43,32 @@ public final class GameCard implements Card {
             + this.east.getAbbrev() + " "
             + this.west.getAbbrev();
   }
+
+  @Override
+  public List<GameCard> getRandomDeck(int size) {
+    Random rand = new Random();
+    List<GameCard> deck = new ArrayList<GameCard>();
+    for (int length = 0; length < size; length++) {
+      deck.add(new GameCard("length",
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1)));
+    }
+    return deck;
+  }
+
+  @Override
+  public List<GameCard> getRandomDeck(int size, Random rand) {
+    List<GameCard> deck = new ArrayList<GameCard>();
+    for (int length = 0; length < size; length++) {
+      deck.add(new GameCard("length",
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1),
+              CardValue.getByValue(rand.nextInt(10) + 1)));
+    }
+  return deck;
+  }
+
 }

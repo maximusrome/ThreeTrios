@@ -41,6 +41,18 @@ enum CardValue {
         return val;
       }
     }
-    throw new IllegalArgumentException("No enum constant with value " + abbrev);
+    throw new IllegalArgumentException("No enum constant with abbrev: " + abbrev);
+  }
+
+  // Returns the CardValue associated with the given value
+  // Throws an IllegalArgumentException if there does not exist any such CardValue
+  public static CardValue getByValue(int value) {
+    for (CardValue val : CardValue.values()) {
+      if (val.getValue() == value) {
+        return val;
+      }
+    }
+    throw new IllegalArgumentException("No enum constant with value: " + value);
   }
 }
+

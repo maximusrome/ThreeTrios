@@ -2,6 +2,9 @@ package player;
 
 import model.GameCard;
 import model.GameGrid;
+
+import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -10,27 +13,34 @@ import java.util.Scanner;
  * The human player provides input to choose cards and make moves.
  */
 public class HumanPlayer implements Player {
-  private final String name;
+  private final Color color;
   private final List<GameCard> hand;
   private final Scanner scanner;
 
   /**
    * Creates a new human player with a given name and hand of cards.
-   * @param name the name of the player
-   * @param hand the initial hand of cards
+   * @param color the name of the player
    */
-  public HumanPlayer(String name, List<GameCard> hand) {
-    if (name == null || hand == null) {
+  public HumanPlayer(Color color) {
+    if (color == null) {
       throw new IllegalArgumentException("Name or hand cannot be null");
     }
-    this.name = name;
-    this.hand = hand;
+    this.hand = new ArrayList<GameCard>();
+    this.color = color;
     this.scanner = new Scanner(System.in);
   }
 
   @Override
-  public String getName() {
-    return name;
+  public void setHand(List<GameCard> hand) {
+    if (hand == null) {
+      throw new IllegalArgumentException("Hand cannot be null");
+    }
+    this.hand.addAll(hand);
+  }
+
+  @Override
+  public Color getColor() {
+    return color;
   }
 
   @Override
@@ -40,7 +50,7 @@ public class HumanPlayer implements Player {
 
   @Override
   public int chooseCardIndex() {
-    System.out.println(name + ", choose a card to play (0-" + (hand.size() - 1) + "): ");
+    System.out.println(color + ", choose a card to play (0-" + (hand.size() - 1) + "): ");
     int cardIndex = scanner.nextInt();
     if (cardIndex < 0 || cardIndex >= hand.size()) {
       throw new IllegalArgumentException("Invalid card index.");
@@ -50,7 +60,7 @@ public class HumanPlayer implements Player {
 
   @Override
   public int[] chooseMove(GameGrid grid) {
-    System.out.println(name + ", choose row and column to place the card: ");
+    System.out.println(color + ", choose row and column to place the card: ");
     int row = scanner.nextInt();
     int col = scanner.nextInt();
     if (row < 0 || col < 0 || row >= grid.getRowCount() || col >= grid.getColCount()) {

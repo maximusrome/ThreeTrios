@@ -38,9 +38,15 @@ public final class GameGrid {
     return grid[0].length;
   }
 
-  // Returns the type of the cell (whether it's a HOLE or OCCUPIABLE)
-  public CellType getCellType(int row, int col) {
-    return grid[row][col].cellType;
+  public boolean isGridFull() {
+    for (int row = 0; row < getRowCount(); row++) {
+      for (int col = 0; col < getColCount(); col++) {
+        if (getCard(row, col) == null && grid[row][col].cellType == GameGrid.CellType.OCCUPIABLE) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   // Sets the card of the given cell to the given card, and
@@ -82,7 +88,7 @@ public final class GameGrid {
   }
 
   // Returns the card occupying the given cell or null if there isn't one
-  GameCard getCard(int row, int col) {
+  public GameCard getCard(int row, int col) {
     return grid[row][col].card;
   }
 
