@@ -124,4 +124,17 @@ public class ModelInterfaceTests {
     modelStarted3By3.playToGrid(Color.RED, 0, 0, 0);
   }
 
+  // TODO: Test isGameOver when game is over
+
+  @Test(expected = IllegalStateException.class)
+  public void isGameOverBeforeGameStart() {
+    modelNotStarted.isGameOver();
+  }
+
+  @Test
+  public void isGameOverBeforeGameOver() {
+    Assert.assertFalse(modelStarted3By3.isGameOver());
+  }
+
+
 }

@@ -122,6 +122,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
 
   @Override
   public boolean isGameOver() {
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not started");
+    }
     return gameOver;
   }
 
