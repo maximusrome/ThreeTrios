@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import java.awt.*;
 import java.io.File;
+import java.util.Random;
 
 import model.CardValue;
 import model.ClassicThreeTriosModel;
@@ -22,7 +23,7 @@ public class ModelInterfaceTests {
 
   @Before
   public void init() {
-    modelStarted3By3 = new ClassicThreeTriosModel();
+    modelStarted3By3 = new ClassicThreeTriosModel(new Random(1));
     modelNotStarted = new ClassicThreeTriosModel();
     gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
@@ -78,15 +79,49 @@ public class ModelInterfaceTests {
     modelNotStarted.startGame(gridConfig3By3, badCardDb);
   }
 
-  // Need to use some sort of seeded model here to predict values.
+  // Ensure that playing to grid removes the appropriate card from the player's hand
+  // and places it into the proper spot in the game grid
   @Test
   public void initialPlayToGrid() {
     modelStarted3By3.playToGrid(Color.RED, 0, 0, 1);
     Assert.assertEquals(1, modelStarted3By3.getPlayerHand(Color.RED).size());
     Assert.assertNotNull(modelStarted3By3.getGameGrid().getCard(0, 1));
-    Assert.assertEquals(CardValue.ONE, modelStarted3By3.getGameGrid().getCard(0, 1).north);
-    Assert.assertEquals(CardValue.ONE, modelStarted3By3.getGameGrid().getCard(0, 1).south);
-    Assert.assertEquals(CardValue.ONE, modelStarted3By3.getGameGrid().getCard(0, 1).east);
-    Assert.assertEquals(CardValue.ONE, modelStarted3By3.getGameGrid().getCard(0, 1).west);
+    Assert.assertEquals(CardValue.TEN, modelStarted3By3.getGameGrid().getCard(0, 1).north);
+    Assert.assertEquals(CardValue.TWO, modelStarted3By3.getGameGrid().getCard(0, 1).south);
+    Assert.assertEquals(CardValue.FOUR, modelStarted3By3.getGameGrid().getCard(0, 1).east);
+    Assert.assertEquals(CardValue.FOUR, modelStarted3By3.getGameGrid().getCard(0, 1).west);
   }
+
+  @Test(expected = IllegalStateException.class)
+  public void gameNotStartedPlayToGrid() {
+    modelNotStarted.playToGrid(Color.RED, 0, 0, 0);
+  }
+
+  //TODO: Test playToGrid after game has ended
+
+  @Test(expected = IllegalArgumentException.class)
+  public void nullColorPlayToGrid() {
+    modelStarted3By3.playToGrid(null, 1, 1, 1);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void invalidCardIdxPlayToGrid() {
+    modelStarted3By3.playToGrid(Color.BLUE, 12, 1, 1);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void invalidRowPlayToGrid() {
+    modelStarted3By3.playToGrid(Color.BLUE, 1, 20, 1);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void invalidColPlayToGrid() {
+    modelStarted3By3.playToGrid(Color.BLUE, 1, 1, -5);
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void playToHole() {
+    modelStarted3By3.playToGrid(Color.RED, 0, 0, 0);
+  }
+
 }

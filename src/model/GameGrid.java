@@ -81,7 +81,9 @@ public final class GameGrid {
     GameGrid copy = new GameGrid(types);
     for (int row = 0; row < rows; row++) {
       for (int col = 0; col < cols; col++) {
-        copy.setCell(getCard(row, col), row, col);
+        if (grid[row][col].cellType == CellType.OCCUPIABLE) {
+          copy.setCell(getCard(row, col), row, col);
+        }
       }
     }
     return copy;

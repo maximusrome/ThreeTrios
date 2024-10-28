@@ -18,10 +18,18 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   private List<GameCard> player2Cards;
   private boolean gameStarted;
   private boolean gameOver;
+  private Random rand;
 
   public ClassicThreeTriosModel() {
     this.gameStarted = false;
     this.gameOver = false;
+    this.rand = null;
+  }
+
+  public ClassicThreeTriosModel(Random rand) {
+    this.gameStarted = false;
+    this.gameOver = false;
+    this.rand = rand;
   }
 
   @Override
@@ -57,7 +65,11 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     }
 
     // Shuffle and deal cards to players
-    Collections.shuffle(deck);
+    if (rand == null) {
+      Collections.shuffle(deck);
+    } else {
+      Collections.shuffle(deck, rand);
+    }
     int handSize = requiredCards / 2;
     List<GameCard> p1Hand = new ArrayList<>(deck.subList(0, handSize));
     List<GameCard> p2Hand = new ArrayList<>(deck.subList(handSize, requiredCards));
@@ -93,8 +105,10 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     }
     try {
       grid.setCell(chosenCard, row, col);
-    } catch (IllegalArgumentException | IllegalStateException e) {
-      throw new IllegalStateException("Could not play card to grid: " + e.getMessage());
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Invalid cardIdx, row, or col");
+    } catch (IllegalStateException e) {
+      throw new IllegalStateException("Cannot play a card to a hole");
     }
 
     // Handle the battle phase
