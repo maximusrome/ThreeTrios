@@ -17,7 +17,7 @@ final class GameGrid {
   GameGrid(CellType[][] types) {
     int rows = types.length;
     int cols = types[0].length;
-    if (rows < 3 || cols < 3) {
+    if (rows < 1 || cols < 1) {
       throw new IllegalArgumentException("Grid size too small");
     }
     grid = new Cell[types.length][types[0].length];

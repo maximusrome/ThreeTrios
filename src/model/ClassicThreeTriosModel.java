@@ -97,8 +97,10 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     // Place the card on the grid
     if (color == Color.RED) {
       chosenCard = player1.removeCardFromHand(cardIdxInHand);
+      player1Cards.add(chosenCard);
     } else if (color == Color.BLUE) {
       chosenCard = player2.removeCardFromHand(cardIdxInHand);
+      player2Cards.add(chosenCard);
     } else {
       throw new IllegalArgumentException("Color must be red or blue");
     }
@@ -136,8 +138,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
       throw new IllegalStateException("The game has not yet ended.");
     }
 
-    int p1Score = countPlayerCardsOnGrid(player1);
-    int p2Score = countPlayerCardsOnGrid(player2);
+    int p1Score = player1.getHand().size() + player1Cards.size();
+    int p2Score = player2.getHand().size() + player2Cards.size();
 
     if (p1Score > p2Score) {
       return Color.RED;
@@ -170,21 +172,17 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     return grid.copyGrid();
   }
 
-  private int countPlayerCardsOnGrid(Player player) {
-    int count = 0;
-    for (int row = 0; row < grid.getRowCount(); row++) {
-      for (int col = 0; col < grid.getColCount(); col++) {
-        GameCard card = grid.getCard(row, col);
-        if (card != null && player.getHand().contains(card)) {
-          count++;
-        }
-      }
-    }
-    return count;
-  }
-
   // Handles the battle phase and combo step
-  private void handleBattle(Color currentPlayer, GameCard placedCard, int row, int col) {
+  private void handleBattle(Color player, GameCard placedCard, int row, int col) {
+    Player currentPlayer;
+    List<GameCard> currentPlayerCards;
+    if (player == Color.RED) {
+      currentPlayer = player1;
+      currentPlayerCards = player1Cards;
+    } else {
+      currentPlayer = player2;
+      currentPlayerCards = player2Cards;
+    }
     int[][] directions = {
             {-1, 0}, // North
             {1, 0},  // South
@@ -203,17 +201,17 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
         // Check for opponent's card and perform battle
         if (adjacentCard != null &&
-                (player1.getHand().contains(adjacentCard) || player1Cards.contains(adjacentCard))) {
+                (!currentPlayer.getHand().contains(adjacentCard) || !currentPlayerCards.contains(adjacentCard))) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
 
           if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
-            if (currentPlayer == Color.RED) {
+            if (player == Color.RED) {
               player1Cards.add(player2Cards.remove(player2Cards.indexOf(grid.getCard(newRow, newCol))));
             } else {
               player2Cards.add(player1Cards.remove(player1Cards.indexOf(grid.getCard(newRow, newCol))));
             }
             // grid.setCell(placedCard, newRow, newCol);  ??/
-            handleCombo(currentPlayer, newRow, newCol);  // Trigger combo step
+            handleCombo(player, newRow, newCol);  // Trigger combo step
           }
         }
       }

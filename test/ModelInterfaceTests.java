@@ -151,20 +151,45 @@ public class ModelInterfaceTests {
     Assert.assertFalse(modelStarted3By3.isGameOver());
   }
 
+  // Ensure that when the blue player has more cards than the red player after the game
+  // has ended, the color blue is returned by the winningPlayer method
   @Test
   public void winningPlayerBlue() {
     ThreeTriosModel modelBlueWin = new ClassicThreeTriosModel(new Random(2));
     modelBlueWin.startGame(gridConfig3By3, cardDatabase7Cards);
-    System.out.println(modelBlueWin.getPlayerHand(Color.RED));
-    System.out.println(modelBlueWin.getPlayerHand(Color.BLUE));
-    System.out.println(modelBlueWin.getGameGrid());
     modelBlueWin.playToGrid(Color.RED, 0, 0, 1);
-    System.out.println(modelBlueWin.getGameGrid());
     modelBlueWin.playToGrid(Color.BLUE, 0, 1, 1);
-    System.out.println(modelBlueWin.getGameGrid());
     modelBlueWin.playToGrid(Color.RED, 0, 2, 1);
-    System.out.println(modelBlueWin.getGameGrid());
     Assert.assertEquals(Color.BLUE, modelBlueWin.winningPlayer());
+  }
+
+  // Ensure that when the red player has more cards than the blue player after the game
+  // has ended, the color red is returned by the winningPlayer method
+  @Test
+  public void winningPlayerRed() {
+    ThreeTriosModel modelRedWin = new ClassicThreeTriosModel(new Random(3));
+    modelRedWin.startGame(gridConfig3By3, cardDatabase7Cards);
+    modelRedWin.playToGrid(Color.RED, 1, 0, 1);
+    modelRedWin.playToGrid(Color.BLUE, 1, 1, 1);
+    modelRedWin.playToGrid(Color.RED, 0, 2, 1);
+    Assert.assertEquals(Color.RED, modelRedWin.winningPlayer());
+  }
+
+  // Ensure that when no battles are won throughout the entirety of the game,
+  // winningPlayer returns null
+  @Test
+  public void winningPlayerTie() {
+    ThreeTriosModel modelRedWin = new ClassicThreeTriosModel(new Random(3));
+    modelRedWin.startGame(gridConfig3By3, cardDatabase7Cards);
+    modelRedWin.playToGrid(Color.RED, 0, 0, 1);
+    modelRedWin.playToGrid(Color.BLUE, 0, 1, 1);
+    modelRedWin.playToGrid(Color.RED, 0, 2, 1);
+    Assert.assertNull(modelRedWin.winningPlayer());
+  }
+
+  @Test
+  public void battleTakesOneCard() {
+
   }
 
 }
