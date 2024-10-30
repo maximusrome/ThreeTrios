@@ -77,6 +77,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     player2.setHand(p2Hand);
     this.gameStarted = true;
     this.gameOver = false;
+    player1Cards = new ArrayList<GameCard>();
+    player2Cards = new ArrayList<GameCard>();
   }
 
   @Override
@@ -109,7 +111,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
 
     // Handle the battle phase
-    handleBattle(chosenCard, row, col);
+    handleBattle(color, chosenCard, row, col);
 
     // Check for game-over condition
     if (grid.isGridFull()) {
@@ -182,7 +184,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   // Handles the battle phase and combo step
-  private void handleBattle(GameCard placedCard, int row, int col) {
+  private void handleBattle(Color currentPlayer, GameCard placedCard, int row, int col) {
     int[][] directions = {
             {-1, 0}, // North
             {1, 0},  // South
@@ -200,24 +202,28 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
         GameCard adjacentCard = grid.getCard(newRow, newCol);
 
         // Check for opponent's card and perform battle
-        /* uses currentPlayer meaning wont compile
-        if (adjacentCard != null && !currentPlayer.getHand().contains(adjacentCard)) {
+        if (adjacentCard != null &&
+                (player1.getHand().contains(adjacentCard) || player1Cards.contains(adjacentCard))) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
 
           if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
-            grid.setCell(placedCard, newRow, newCol);
-            handleCombo(newRow, newCol);  // Trigger combo step
+            if (currentPlayer == Color.RED) {
+              player1Cards.add(player2Cards.remove(player2Cards.indexOf(grid.getCard(newRow, newCol))));
+            } else {
+              player2Cards.add(player1Cards.remove(player1Cards.indexOf(grid.getCard(newRow, newCol))));
+            }
+            // grid.setCell(placedCard, newRow, newCol);  ??/
+            handleCombo(currentPlayer, newRow, newCol);  // Trigger combo step
           }
         }
-         */
       }
     }
   }
 
   // Recursive combo logic
-  private void handleCombo(int row, int col) {
+  private void handleCombo(Color currentPlayer, int row, int col) {
     GameCard comboCard = grid.getCard(row, col);
-    handleBattle(comboCard, row, col);  // Recurse for combo step
+    handleBattle(currentPlayer, comboCard, row, col);  // Recurse for combo step
   }
 
   private CardValue getOppositeDirectionValue(GameCard card, int directionIndex) {
