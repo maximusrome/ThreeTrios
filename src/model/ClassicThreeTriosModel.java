@@ -186,8 +186,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     int[][] directions = {
             {-1, 0}, // North
             {1, 0},  // South
-            {0, -1}, // West
-            {0, 1}   // East
+            {0, 1}, // West
+            {0, -1}   // East
     };
 
     CardValue[] placedCardValues = {placedCard.north, placedCard.south, placedCard.west, placedCard.east};
@@ -201,9 +201,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
         // Check for opponent's card and perform battle
         if (adjacentCard != null &&
-                (!currentPlayer.getHand().contains(adjacentCard) || !currentPlayerCards.contains(adjacentCard))) {
+                (!currentPlayer.getHand().contains(adjacentCard) && !currentPlayerCards.contains(adjacentCard))) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
-
           if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
             if (player == Color.RED) {
               player1Cards.add(player2Cards.remove(player2Cards.indexOf(grid.getCard(newRow, newCol))));

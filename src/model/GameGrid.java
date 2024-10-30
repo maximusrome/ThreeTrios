@@ -7,7 +7,7 @@ package model;
  * occupied by a card. If one of these cells contains a null card, it is empty, but can
  * be occupied. If one of these cells contains a card that is not null, it is occupied.
  */
-final class GameGrid {
+public final class GameGrid {
   private final Cell[][] grid;
 
   // Initializes the grid with the specified number of rows and columns, where each cell

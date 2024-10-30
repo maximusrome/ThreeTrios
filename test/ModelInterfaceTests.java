@@ -195,9 +195,6 @@ public class ModelInterfaceTests {
     File grid3By3NoHoles = new File("docs" + File.separator + "grid-all-occupiable");
     File cardDb10Cards = new File("docs" + File.separator + "card-database-ten-cards");
     lengthyGame.startGame(grid3By3NoHoles, cardDb10Cards);
-    System.out.println(lengthyGame.getGameGrid());
-    System.out.println(lengthyGame.getPlayerHand(Color.RED));
-    System.out.println(lengthyGame.getPlayerHand(Color.BLUE));
     lengthyGame.playToGrid(Color.RED, 0, 0, 0);
     lengthyGame.playToGrid(Color.BLUE, 0, 0, 1);
     lengthyGame.playToGrid(Color.RED, 0, 1, 1);
@@ -206,7 +203,7 @@ public class ModelInterfaceTests {
     lengthyGame.playToGrid(Color.BLUE, 1, 2, 1);
     lengthyGame.playToGrid(Color.RED, 0, 0, 2);
     lengthyGame.playToGrid(Color.BLUE, 0, 2, 0);
-    lengthyGame.playToGrid(Color.RED, 1, 1, 0);
+    lengthyGame.playToGrid(Color.RED, 0, 1, 0);
     Assert.assertNull(lengthyGame.winningPlayer());
   }
 
