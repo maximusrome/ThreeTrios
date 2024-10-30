@@ -17,6 +17,7 @@ import model.ThreeTriosModel;
 public class ModelInterfaceTests {
 
   ThreeTriosModel modelStarted3By3;
+  ThreeTriosModel modelGameOver;
   ThreeTriosModel modelNotStarted;
   File gridConfig3By3;
   File cardDatabase7Cards;
@@ -24,19 +25,24 @@ public class ModelInterfaceTests {
   @Before
   public void init() {
     modelStarted3By3 = new ClassicThreeTriosModel(new Random(1));
+    modelGameOver = new ClassicThreeTriosModel(new Random(1));
     modelNotStarted = new ClassicThreeTriosModel();
     gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
     cardDatabase7Cards = new File("docs" + File.separator +
             "card-database-seven-cards");
     modelStarted3By3.startGame(gridConfig3By3, cardDatabase7Cards);
+    modelGameOver.startGame(gridConfig3By3, cardDatabase7Cards);
+    modelGameOver.playToGrid(Color.RED, 0, 0, 1);
+    modelGameOver.playToGrid(Color.BLUE, 0, 1, 1);
+    modelGameOver.playToGrid(Color.RED, 0, 2, 1);
   }
 
   // Ensures that a valid call to startGame initializes the game grid and player's hands properly
   @Test
   public void validStartGame() {
-    Assert.assertEquals(3, modelStarted3By3.getGameGrid().getRowCount());
-    Assert.assertEquals(3, modelStarted3By3.getGameGrid().getColCount());
+    Assert.assertEquals(3, modelStarted3By3.getNumRows());
+    Assert.assertEquals(3, modelStarted3By3.getNumCols());
     Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.RED).size());
     Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.BLUE).size());
   }
@@ -46,7 +52,10 @@ public class ModelInterfaceTests {
     modelStarted3By3.startGame(gridConfig3By3, cardDatabase7Cards);
   }
 
-  //TODO: Test startGame after game has ended
+  @Test(expected = IllegalStateException.class)
+  public void startGameAfterGameEnded() {
+    modelGameOver.startGame(gridConfig3By3, cardDatabase7Cards);
+  }
 
   @Test(expected = IllegalArgumentException.class)
   public void startGameNullFiles() {
@@ -85,11 +94,11 @@ public class ModelInterfaceTests {
   public void initialPlayToGrid() {
     modelStarted3By3.playToGrid(Color.RED, 0, 0, 1);
     Assert.assertEquals(1, modelStarted3By3.getPlayerHand(Color.RED).size());
-    Assert.assertNotNull(modelStarted3By3.getGameGrid().getCard(0, 1));
-    Assert.assertEquals(CardValue.TEN, modelStarted3By3.getGameGrid().getCard(0, 1).north);
-    Assert.assertEquals(CardValue.TWO, modelStarted3By3.getGameGrid().getCard(0, 1).south);
-    Assert.assertEquals(CardValue.FOUR, modelStarted3By3.getGameGrid().getCard(0, 1).east);
-    Assert.assertEquals(CardValue.FOUR, modelStarted3By3.getGameGrid().getCard(0, 1).west);
+    Assert.assertNotNull(modelStarted3By3.getCardAt(0, 1));
+    Assert.assertEquals(CardValue.TEN, modelStarted3By3.getCardAt(0, 1).north);
+    Assert.assertEquals(CardValue.TWO, modelStarted3By3.getCardAt(0, 1).south);
+    Assert.assertEquals(CardValue.FOUR, modelStarted3By3.getCardAt(0, 1).east);
+    Assert.assertEquals(CardValue.FOUR, modelStarted3By3.getCardAt(0, 1).west);
   }
 
   @Test(expected = IllegalStateException.class)
@@ -97,7 +106,10 @@ public class ModelInterfaceTests {
     modelNotStarted.playToGrid(Color.RED, 0, 0, 0);
   }
 
-  //TODO: Test playToGrid after game has ended
+  @Test(expected = IllegalStateException.class)
+  public void playToGridAfterGameEnded() {
+    modelGameOver.playToGrid(Color.BLUE, 0, 1, 1);
+  }
 
   @Test(expected = IllegalArgumentException.class)
   public void nullColorPlayToGrid() {
@@ -124,7 +136,10 @@ public class ModelInterfaceTests {
     modelStarted3By3.playToGrid(Color.RED, 0, 0, 0);
   }
 
-  // TODO: Test isGameOver when game is over
+  @Test
+  public void isGameOverTrue() {
+    Assert.assertTrue(modelGameOver.isGameOver());
+  }
 
   @Test(expected = IllegalStateException.class)
   public void isGameOverBeforeGameStart() {
@@ -136,5 +151,20 @@ public class ModelInterfaceTests {
     Assert.assertFalse(modelStarted3By3.isGameOver());
   }
 
+  @Test
+  public void winningPlayerBlue() {
+    ThreeTriosModel modelBlueWin = new ClassicThreeTriosModel(new Random(2));
+    modelBlueWin.startGame(gridConfig3By3, cardDatabase7Cards);
+    System.out.println(modelBlueWin.getPlayerHand(Color.RED));
+    System.out.println(modelBlueWin.getPlayerHand(Color.BLUE));
+    System.out.println(modelBlueWin.getGameGrid());
+    modelBlueWin.playToGrid(Color.RED, 0, 0, 1);
+    System.out.println(modelBlueWin.getGameGrid());
+    modelBlueWin.playToGrid(Color.BLUE, 0, 1, 1);
+    System.out.println(modelBlueWin.getGameGrid());
+    modelBlueWin.playToGrid(Color.RED, 0, 2, 1);
+    System.out.println(modelBlueWin.getGameGrid());
+    Assert.assertEquals(Color.BLUE, modelBlueWin.winningPlayer());
+  }
 
 }

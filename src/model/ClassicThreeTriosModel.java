@@ -1,8 +1,5 @@
 package model;
 
-import player.Player;
-import player.HumanPlayer;
-
 import java.awt.*;
 import java.io.File;
 import java.util.ArrayList;
@@ -10,7 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
+public class ClassicThreeTriosModel implements ThreeTriosModel {
   private GameGrid grid;
   private Player player1;
   private Player player2;
@@ -123,7 +120,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
   @Override
   public boolean isGameOver() {
     if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
+      throw new IllegalStateException("Game has not started.");
     }
     return gameOver;
   }
@@ -259,4 +256,26 @@ public class ClassicThreeTriosModel implements ThreeTriosModel<GameCard> {
     }
     return deck;
   }
+
+  @Override
+  public int getNumRows() {
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not yet started");
+    }
+    return grid.getRowCount();
+  }
+
+  @Override
+  public int getNumCols() {
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not yet started");
+    }
+    return grid.getColCount();
+  }
+
+  @Override
+  public GameCard getCardAt(int row, int col) {
+    return grid.getCard(row, col);
+  }
+
 }

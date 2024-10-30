@@ -5,7 +5,7 @@ import java.io.IOException;
 import model.ThreeTriosModel;
 
 public class ClassicThreeTriosTextView implements ThreeTriosView {
-  private final ThreeTriosModel<?> model;
+  private final ThreeTriosModel model;
   private final Appendable out;
 
   /**
@@ -13,7 +13,7 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
    * displayed in the console.
    * @param model the model that is represented by the view
    */
-  public ClassicThreeTriosTextView(ThreeTriosModel<?> model) {
+  public ClassicThreeTriosTextView(ThreeTriosModel model) {
     this.model = model;
     this.out = System.out;
   }
@@ -25,7 +25,7 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
    * @param out the appendable to which text is appended
    * @throws IllegalArgumentException if the given appendable is null
    */
-  public ClassicThreeTriosTextView(ThreeTriosModel<?> model, Appendable out) {
+  public ClassicThreeTriosTextView(ThreeTriosModel model, Appendable out) {
     if (out == null) {
       throw new IllegalArgumentException("null appendable");
     }

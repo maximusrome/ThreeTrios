@@ -1,16 +1,12 @@
 package model;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
 /**
  * Representation of a card in the game of Three Trios that has
  * four values: north, south, east, and west. These values
  * correspond to their positioning on the card
  */
 
-public final class GameCard implements Card {
+public final class GameCard {
   final String cardName;
   public final CardValue north;
   public final CardValue south;

@@ -7,7 +7,7 @@ package model;
  * occupied by a card. If one of these cells contains a null card, it is empty, but can
  * be occupied. If one of these cells contains a card that is not null, it is occupied.
  */
-public final class GameGrid {
+final class GameGrid {
   private final Cell[][] grid;
 
   // Initializes the grid with the specified number of rows and columns, where each cell
@@ -150,6 +150,11 @@ public final class GameGrid {
       str += "\n";
       for (int col = 0; col < cols; col++) {
         str += grid[row][col].toString();
+        if (grid[row][col].card != null) {
+          str += grid[row][col].card.toString();
+        } else {
+          str += "no-card";
+        }
       }
     }
     return str;

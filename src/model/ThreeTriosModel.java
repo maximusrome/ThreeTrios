@@ -12,7 +12,7 @@ import java.util.Random;
  * cards of the other player. The goal of the game is to end with the most cards in
  * total, including both in hand and on board, when the grid has been entirely filled.
  */
-public interface ThreeTriosModel<C extends Card> {
+public interface ThreeTriosModel {
 
   /**
    * Starts the game with the options provided in the given config file reader.
@@ -82,7 +82,7 @@ public interface ThreeTriosModel<C extends Card> {
    * @param size the number of cards in the requested deck
    * @return the list of randomized cards
    */
-  public List<? extends Card> getRandomDeck(int size);
+  public List<GameCard> getRandomDeck(int size);
 
   /**
    * Returns a deck of cards with randomized values determined by the given rand object
@@ -90,7 +90,28 @@ public interface ThreeTriosModel<C extends Card> {
    * @param rand the random object used to generate the randomized cards
    * @return the list of randomized cards
    */
-  public List<? extends Card> getRandomDeck(int size, Random rand);
+  public List<GameCard> getRandomDeck(int size, Random rand);
 
+  /**
+   * Returns the number of rows in the game grid.
+   * @return the number of rows
+   * @throws IllegalStateException if the game has not started
+   */
+  public int getNumRows();
+
+  /**
+   * Returns the number of columns in the game grid.
+   * @return the number of columns
+   * @throws IllegalStateException if the game has not started
+   */
+  public int getNumCols();
+
+  /**
+   * Returns the card at the cell corresponding to the given row and column,
+   * or null if there is no card in the given cell.
+   * @return the card
+   * @throws IllegalStateException if the game has not started
+   */
+  public GameCard getCardAt(int row, int col);
 
 }

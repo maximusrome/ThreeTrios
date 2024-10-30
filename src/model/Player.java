@@ -1,4 +1,4 @@
-package player;
+package model;
 
 import model.GameCard;
 import model.GameGrid;
@@ -10,7 +10,7 @@ import java.util.List;
  * Represents a player in the game of Three Trios.
  * A player has a name, a hand of cards, and can make decisions about moves and plays.
  */
-public interface Player {
+interface Player {
 
   /**
    * Sets the hand of the Player to the given list of cards
@@ -57,9 +57,4 @@ public interface Player {
    */
   GameCard removeCardFromHand(int index);
 
-  /**
-   * Checks if the player has no more cards left.
-   * @return true if the player has no more cards and false otherwise
-   */
-  boolean hasNoCards();
 }

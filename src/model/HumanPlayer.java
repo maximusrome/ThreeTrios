@@ -1,7 +1,4 @@
-package player;
-
-import model.GameCard;
-import model.GameGrid;
+package model;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -12,7 +9,7 @@ import java.util.Scanner;
  * Represents a human player in the game of Three Trios.
  * The human player provides input to choose cards and make moves.
  */
-public class HumanPlayer implements Player {
+class HumanPlayer implements Player {
   private final Color color;
   private final List<GameCard> hand;
   private final Scanner scanner;
@@ -45,7 +42,11 @@ public class HumanPlayer implements Player {
 
   @Override
   public List<GameCard> getHand() {
-    return hand;
+    List<GameCard> copy = new ArrayList<GameCard>();
+    for (GameCard card : hand) {
+      copy.add(card);
+    }
+    return copy;
   }
 
   // Should catch scanner errors if there is not another int, also shouldn't throw exception,
@@ -82,8 +83,4 @@ public class HumanPlayer implements Player {
     }
   }
 
-  @Override
-  public boolean hasNoCards() {
-    return hand.isEmpty();
-  }
 }
