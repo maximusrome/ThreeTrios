@@ -5,7 +5,6 @@ package model;
  * four values: north, south, east, and west. These values
  * correspond to their positioning on the card.
  */
-
 public final class GameCard {
   final String cardName;
   public final CardValue north;

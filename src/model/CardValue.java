@@ -1,7 +1,8 @@
 package model;
 
 /**
- * Representation of the different values associated with cards in the game of Three Trios.
+ * Represents different values associated with the sides of cards in the game of Three Trios.
+ * Each value includes an abbreviation and an integer score for comparison during gameplay.
  */
 public enum CardValue {
   ONE("1", 1),
@@ -13,7 +14,7 @@ public enum CardValue {
   SEVEN("7", 7),
   EIGHT("8", 8),
   NINE("9", 9),
-  TEN("A", 10);
+  TEN("A", 10); // "A" denotes 10 in this game's context
 
   private final String abbrev;
   private final int value;
@@ -55,22 +56,6 @@ public enum CardValue {
       }
     }
     throw new IllegalArgumentException("No enum constant with abbrev: " + abbrev);
-  }
-
-  /**
-   * Returns the CardValue associated with the given integer value.
-   *
-   * @param value the integer value of the CardValue to retrieve
-   * @return the CardValue with the specified integer value
-   * @throws IllegalArgumentException if no CardValue exists with the given integer value
-   */
-  public static CardValue getByValue(int value) {
-    for (CardValue val : CardValue.values()) {
-      if (val.getValue() == value) {
-        return val;
-      }
-    }
-    throw new IllegalArgumentException("No enum constant with value: " + value);
   }
 }
 

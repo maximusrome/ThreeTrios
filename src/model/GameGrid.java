@@ -145,7 +145,6 @@ final class GameGrid {
       }
       return str;
     }
-
   }
 
   public String toString() {
@@ -165,6 +164,4 @@ final class GameGrid {
     }
     return str;
   }
-
-
 }

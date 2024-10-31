@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Behaviors for a classic of ThreeTrios.
- * INVARIANT: cardName is unique for all cards in the game
+ * A model representing the game of Three Trios. This model manages the game state,
+ * player actions, the game grid, and the core logic for the placing and battle phases.
+ *
+ * <p>INVARIANT: Each card name within the game must be unique.</p>
  */
 public class ClassicThreeTriosModel implements ThreeTriosModel {
   private GameGrid grid;
@@ -21,9 +23,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   private Random rand;
 
   /**
-   * Default constructor for ClassicThreeTriosModel.
-   * Initializes a new game model without a predefined Random instance.
-   * Game start and game-over statuses are set to false by default.
+   * Constructs a new ClassicThreeTriosModel without a specified Random instance.
+   * This is suitable for games where card dealing does not require predictable shuffling.
    */
   public ClassicThreeTriosModel() {
     this.gameStarted = false;
