@@ -30,9 +30,9 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
   }
 
   /**
-   * Renders the current game state of the model as text. The rendering includes
+   * Renders the current game state of the model as text using toString. The rendering includes
    * the current player, the current state of the grid, and the hand of the current player.
-   * It's follows this format:
+   * It follows this format:
    * <ul>
    *    <li>The player is represented as - [Player: PLAYER_COLOR]</li>
    *    <li>A representation of the grid where each row is on a separate line,
