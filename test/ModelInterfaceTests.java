@@ -301,30 +301,50 @@ public class ModelInterfaceTests {
     model.playToGrid(0, 2, 1);
     Assert.assertEquals(Color.BLUE, model.getCurrentPlayer());
   }
-
-  //TODO: Test cardOwner
+  
   @Test(expected = IllegalStateException.class)
   public void cardOwnerBeforeGameStart() {
-    modelStarted3By3.cardOwner(modelStarted3By3.getCardAt(0, 0));
+    modelNotStarted.cardOwner(modelStarted3By3.getCardAt(0, 0));
   }
 
   @Test(expected = IllegalArgumentException.class)
   public void cardOwnerCardNotInGame() {
-    modelStarted3By3.cardOwner(gameStarted5By5.getPlayerHand(Color.RED).get(4));
+    modelStarted3By3.cardOwner(gameStarted5By5.getPlayerHand(Color.RED).get(0));
   }
 
   @Test
-  public void cardOwnerRed() {
+  public void cardOwner() {
     Assert.assertEquals(Color.RED,
             modelStarted3By3.cardOwner(modelStarted3By3.getPlayerHand(Color.RED).get(1)));
+    Assert.assertEquals(Color.BLUE,
+            modelStarted3By3.cardOwner(modelStarted3By3.getPlayerHand(Color.BLUE).get(0)));
+    modelStarted3By3.playToGrid(0, 0, 1);
+    Assert.assertEquals(Color.RED,
+            modelStarted3By3.cardOwner(modelStarted3By3.getCardAt(0, 1)));
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void isHoleBeforeGameStart() {
+    modelNotStarted.isHole(0, 0);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void isHoleInvalidRowOrCol() {
+    modelStarted3By3.isHole(-1, 30);
   }
 
   @Test
-  public void cardOwnerBlue() {}
+  public void testIsHole() {
+    Assert.assertTrue(modelStarted3By3.isHole(0, 0));
+    Assert.assertTrue(modelStarted3By3.isHole(1, 0));
+    Assert.assertTrue(modelStarted3By3.isHole(0, 2));
+  }
 
-
-
-
-  //TODO: Test isHole
+  @Test
+  public void testIsNotHole() {
+    Assert.assertFalse(modelStarted3By3.isHole(0, 1));
+    Assert.assertFalse(modelStarted3By3.isHole(1, 1));
+    Assert.assertFalse(modelStarted3By3.isHole(2, 1));
+  }
 
 }
