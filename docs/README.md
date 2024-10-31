@@ -41,7 +41,8 @@ In considering the idea that AI players may be implemented we decided to create 
 
 # Source Organization
 
-There are three packages containing useful classes and interfaces
-- model: Contains the model interface and ClassicThreeTriosModel class as well as any classes/interfaces that it uses to produce its behaviors. 
-- view: Contains the view interface and the ClassicThreeTriosTextView for rendering the game textually.
+There are three important folders:
+- src: Contains the model and view packages each containing the interfaces and classes associated with that part.
+- test: Contains all of our tests including tests for the interface, text view, and implementation details of the ClassicThreeTriosModel class.
 - docs: Contains this document as well as several configuration files for the grid and cards.
+
