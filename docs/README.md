@@ -9,9 +9,9 @@ total, including both in hand and on board, when the grid has been entirely fill
 In a main method:
 
 ThreeTriosModel model = new ClassicThreeTriosModel();
-File gridConfig = new File("docs" + File.separator + "grid-three-by-three-holes-and-occupiable");
-File cardDatabase = new File("docs" + File.separator + "card-database-ten-cards");
-model.startGame(gridConfig, cardDatabase);
+<br>File gridConfig = new File("docs" + File.separator + "grid-three-by-three-holes-and-occupiable");
+<br>File cardDatabase = new File("docs" + File.separator + "card-database-ten-cards");
+<br>model.startGame(gridConfig, cardDatabase);
 
 # Key Components
 
