@@ -34,17 +34,8 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
     this.out = out;
   }
 
-  @Override
-  public void render() throws IOException {
-    try {
-      out.append(toString());
-    } catch (IOException e) {
-      throw new IOException("Could not render");
-    }
-  }
-
   /**
-   * Constructs a String that represents the current game state of the model. It includes
+   * Renders the current game state of the model as text. The rendering includes
    * the current player, the current state of the grid, and the hand of the current player.
    * It's follows this format:
    * <ul>
@@ -57,6 +48,15 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
    *          each on its own line with all of the cards currently in the player's hand</li>
    * </ul>
    */
+  @Override
+  public void render() throws IOException {
+    try {
+      out.append(toString());
+    } catch (IOException e) {
+      throw new IOException("Could not render");
+    }
+  }
+
   public String toString() {
     String gameState = "";
     // Display current player
