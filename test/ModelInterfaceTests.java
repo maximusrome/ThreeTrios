@@ -258,6 +258,7 @@ public class ModelInterfaceTests {
     Assert.assertEquals(3, modelStarted3By3.getNumGridRows());
     Assert.assertEquals(5, gameStarted5By5.getNumGridRows());
   }
+
   @Test(expected = IllegalStateException.class)
   public void getNumGridRowsBeforeGameStart() {
     modelNotStarted.getNumGridRows();
