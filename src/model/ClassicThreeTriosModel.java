@@ -255,7 +255,11 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     if (!gameStarted) {
       throw new IllegalStateException("Game has not started");
     }
-    return grid.getCard(row, col);
+    try {
+      return grid.getCard(row, col);
+    } catch (IndexOutOfBoundsException e) {
+      throw new IllegalArgumentException("Invalid row or column");
+    }
   }
 
   @Override
@@ -280,8 +284,10 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
     if (player1.getHand().contains(card) || player1.getCardsOnGrid().contains(card)) {
       return Color.RED;
-    } else {
+    } else if (player2.getHand().contains(card) || player2.getCardsOnGrid().contains(card)) {
       return Color.BLUE;
+    } else {
+      throw new IllegalArgumentException("Given card is not in the game");
     }
   }
 
