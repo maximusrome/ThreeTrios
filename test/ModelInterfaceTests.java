@@ -33,9 +33,9 @@ public class ModelInterfaceTests {
             "card-database-seven-cards");
     modelStarted3By3.startGame(gridConfig3By3, cardDatabase7Cards);
     modelGameOver.startGame(gridConfig3By3, cardDatabase7Cards);
-    modelGameOver.playToGrid(Color.RED, 0, 0, 1);
-    modelGameOver.playToGrid(Color.BLUE, 0, 1, 1);
-    modelGameOver.playToGrid(Color.RED, 0, 2, 1);
+    modelGameOver.playToGrid(0, 0, 1);
+    modelGameOver.playToGrid( 0, 1, 1);
+    modelGameOver.playToGrid(0, 2, 1);
   }
 
   // Ensures that a valid call to startGame initializes the game grid and player's hands properly
@@ -92,7 +92,7 @@ public class ModelInterfaceTests {
   // and places it into the proper spot in the game grid
   @Test
   public void initialPlayToGrid() {
-    modelStarted3By3.playToGrid(Color.RED, 0, 0, 1);
+    modelStarted3By3.playToGrid(0, 0, 1);
     Assert.assertEquals(1, modelStarted3By3.getPlayerHand(Color.RED).size());
     Assert.assertNotNull(modelStarted3By3.getCardAt(0, 1));
     Assert.assertEquals(CardValue.TEN, modelStarted3By3.getCardAt(0, 1).north);
@@ -103,37 +103,32 @@ public class ModelInterfaceTests {
 
   @Test(expected = IllegalStateException.class)
   public void gameNotStartedPlayToGrid() {
-    modelNotStarted.playToGrid(Color.RED, 0, 0, 0);
+    modelNotStarted.playToGrid(0, 0, 0);
   }
 
   @Test(expected = IllegalStateException.class)
   public void playToGridAfterGameEnded() {
-    modelGameOver.playToGrid(Color.BLUE, 0, 1, 1);
-  }
-
-  @Test(expected = IllegalArgumentException.class)
-  public void nullColorPlayToGrid() {
-    modelStarted3By3.playToGrid(null, 1, 1, 1);
+    modelGameOver.playToGrid( 0, 1, 1);
   }
 
   @Test(expected = IllegalArgumentException.class)
   public void invalidCardIdxPlayToGrid() {
-    modelStarted3By3.playToGrid(Color.BLUE, 12, 1, 1);
+    modelStarted3By3.playToGrid( 12, 1, 1);
   }
 
   @Test(expected = IllegalArgumentException.class)
   public void invalidRowPlayToGrid() {
-    modelStarted3By3.playToGrid(Color.BLUE, 1, 20, 1);
+    modelStarted3By3.playToGrid( 1, 20, 1);
   }
 
   @Test(expected = IllegalArgumentException.class)
   public void invalidColPlayToGrid() {
-    modelStarted3By3.playToGrid(Color.BLUE, 1, 1, -5);
+    modelStarted3By3.playToGrid( 1, 1, -5);
   }
 
   @Test(expected = IllegalStateException.class)
   public void playToHole() {
-    modelStarted3By3.playToGrid(Color.RED, 0, 0, 0);
+    modelStarted3By3.playToGrid(0, 0, 0);
   }
 
   @Test
@@ -167,9 +162,9 @@ public class ModelInterfaceTests {
   public void winningPlayerBlue() {
     ThreeTriosModel modelBlueWin = new ClassicThreeTriosModel(new Random(2));
     modelBlueWin.startGame(gridConfig3By3, cardDatabase7Cards);
-    modelBlueWin.playToGrid(Color.RED, 0, 0, 1);
-    modelBlueWin.playToGrid(Color.BLUE, 0, 1, 1);
-    modelBlueWin.playToGrid(Color.RED, 0, 2, 1);
+    modelBlueWin.playToGrid(0, 0, 1);
+    modelBlueWin.playToGrid( 0, 1, 1);
+    modelBlueWin.playToGrid(0, 2, 1);
     Assert.assertEquals(Color.BLUE, modelBlueWin.winningPlayer());
   }
 
@@ -179,9 +174,9 @@ public class ModelInterfaceTests {
   public void winningPlayerRed() {
     ThreeTriosModel modelRedWin = new ClassicThreeTriosModel(new Random(3));
     modelRedWin.startGame(gridConfig3By3, cardDatabase7Cards);
-    modelRedWin.playToGrid(Color.RED, 1, 0, 1);
-    modelRedWin.playToGrid(Color.BLUE, 1, 1, 1);
-    modelRedWin.playToGrid(Color.RED, 0, 2, 1);
+    modelRedWin.playToGrid(1, 0, 1);
+    modelRedWin.playToGrid( 1, 1, 1);
+    modelRedWin.playToGrid(0, 2, 1);
     Assert.assertEquals(Color.RED, modelRedWin.winningPlayer());
   }
 
@@ -191,9 +186,9 @@ public class ModelInterfaceTests {
   public void winningPlayerTie() {
     ThreeTriosModel modelRedWin = new ClassicThreeTriosModel(new Random(3));
     modelRedWin.startGame(gridConfig3By3, cardDatabase7Cards);
-    modelRedWin.playToGrid(Color.RED, 0, 0, 1);
-    modelRedWin.playToGrid(Color.BLUE, 0, 1, 1);
-    modelRedWin.playToGrid(Color.RED, 0, 2, 1);
+    modelRedWin.playToGrid(0, 0, 1);
+    modelRedWin.playToGrid( 0, 1, 1);
+    modelRedWin.playToGrid(0, 2, 1);
     Assert.assertNull(modelRedWin.winningPlayer());
   }
 
@@ -205,15 +200,15 @@ public class ModelInterfaceTests {
     File grid3By3NoHoles = new File("docs" + File.separator + "grid-all-occupiable");
     File cardDb10Cards = new File("docs" + File.separator + "card-database-ten-cards");
     lengthyGame.startGame(grid3By3NoHoles, cardDb10Cards);
-    lengthyGame.playToGrid(Color.RED, 0, 0, 0);
-    lengthyGame.playToGrid(Color.BLUE, 0, 0, 1);
-    lengthyGame.playToGrid(Color.RED, 0, 1, 1);
-    lengthyGame.playToGrid(Color.BLUE, 3, 2, 2);
-    lengthyGame.playToGrid(Color.RED, 2, 1, 2);
-    lengthyGame.playToGrid(Color.BLUE, 1, 2, 1);
-    lengthyGame.playToGrid(Color.RED, 0, 0, 2);
-    lengthyGame.playToGrid(Color.BLUE, 0, 2, 0);
-    lengthyGame.playToGrid(Color.RED, 0, 1, 0);
+    lengthyGame.playToGrid(0, 0, 0);
+    lengthyGame.playToGrid( 0, 0, 1);
+    lengthyGame.playToGrid(0, 1, 1);
+    lengthyGame.playToGrid( 3, 2, 2);
+    lengthyGame.playToGrid(2, 1, 2);
+    lengthyGame.playToGrid( 1, 2, 1);
+    lengthyGame.playToGrid(0, 0, 2);
+    lengthyGame.playToGrid( 0, 2, 0);
+    lengthyGame.playToGrid(0, 1, 0);
     Assert.assertNull(lengthyGame.winningPlayer());
   }
 

@@ -12,7 +12,7 @@ import java.util.Scanner;
 class HumanPlayer implements Player {
   private final Color color;
   private final List<GameCard> hand;
-  private final Scanner scanner;
+  private final List<GameCard> cardsOnGrid;
 
   /**
    * Creates a new human player with a given color.
@@ -23,8 +23,8 @@ class HumanPlayer implements Player {
       throw new IllegalArgumentException("Color cannot be null");
     }
     this.hand = new ArrayList<GameCard>();
+    this.cardsOnGrid = new ArrayList<GameCard>();
     this.color = color;
-    this.scanner = new Scanner(System.in);
   }
 
   @Override
@@ -36,11 +36,6 @@ class HumanPlayer implements Player {
   }
 
   @Override
-  public Color getColor() {
-    return color;
-  }
-
-  @Override
   public List<GameCard> getHand() {
     List<GameCard> copy = new ArrayList<GameCard>();
     for (GameCard card : hand) {
@@ -49,32 +44,13 @@ class HumanPlayer implements Player {
     return copy;
   }
 
-  // Should catch scanner errors if there is not another int, also shouldn't throw exception,
-  // instead should keep checking for a new index
   @Override
-  public int chooseCardIndex() {
-    System.out.println(color + ", choose a card to play (0-" + (hand.size() - 1) + "): ");
-    int cardIndex = scanner.nextInt();
-    if (cardIndex < 0 || cardIndex >= hand.size()) {
-      throw new IllegalArgumentException("Invalid card index.");
-    }
-    return cardIndex;
-  }
-
-  @Override
-  public int[] chooseMove(GameGrid grid) {
-    System.out.println(color + ", choose row and column to place the card: ");
-    int row = scanner.nextInt();
-    int col = scanner.nextInt();
-    if (row < 0 || col < 0 || row >= grid.getRowCount() || col >= grid.getColCount()) {
-      throw new IllegalArgumentException("Invalid row or column.");
-    }
-    return new int[]{row, col};
+  public List<GameCard> getCardsOnGrid() {
+    return cardsOnGrid;
   }
 
   @Override
   public GameCard removeCardFromHand(int index) {
-    GameCard removed;
     try {
       return hand.remove(index);
     } catch (IndexOutOfBoundsException e) {

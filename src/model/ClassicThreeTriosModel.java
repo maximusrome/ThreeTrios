@@ -11,8 +11,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   private GameGrid grid;
   private Player player1;
   private Player player2;
-  private List<GameCard> player1Cards;
-  private List<GameCard> player2Cards;
+  private Player currentPlayer;
   private boolean gameStarted;
   private boolean gameOver;
   private Random rand;
@@ -75,35 +74,25 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     player1.setHand(p1Hand);
     this.player2 = new HumanPlayer(Color.BLUE);
     player2.setHand(p2Hand);
+    currentPlayer = player1;
     this.gameStarted = true;
     this.gameOver = false;
-    player1Cards = new ArrayList<GameCard>();
-    player2Cards = new ArrayList<GameCard>();
   }
 
   @Override
-  public void playToGrid(Color color, int cardIdxInHand, int row, int col) {
+  public void playToGrid(int cardIdxInHand, int row, int col) {
     if (!gameStarted) {
       throw new IllegalStateException("Game has not started.");
     }
     if (gameOver) {
       throw new IllegalStateException("Game is over.");
     }
-    if (color == null) {
-      throw new IllegalArgumentException("The given color is null");
-    }
 
     GameCard chosenCard;
+    chosenCard = currentPlayer.removeCardFromHand(cardIdxInHand);
+    currentPlayer.getCardsOnGrid().add(chosenCard);
+
     // Place the card on the grid
-    if (color == Color.RED) {
-      chosenCard = player1.removeCardFromHand(cardIdxInHand);
-      player1Cards.add(chosenCard);
-    } else if (color == Color.BLUE) {
-      chosenCard = player2.removeCardFromHand(cardIdxInHand);
-      player2Cards.add(chosenCard);
-    } else {
-      throw new IllegalArgumentException("Color must be red or blue");
-    }
     try {
       grid.setCell(chosenCard, row, col);
     } catch (IllegalArgumentException e) {
@@ -113,11 +102,17 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
 
     // Handle the battle phase
-    handleBattle(color, chosenCard, row, col);
+    handleBattle(chosenCard, row, col);
 
     // Check for game-over condition
     if (grid.isGridFull()) {
       gameOver = true;
+    }
+
+    if (currentPlayer == player1) {
+      currentPlayer = player2;
+    } else {
+      currentPlayer = player1;
     }
   }
 
@@ -138,8 +133,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
       throw new IllegalStateException("The game has not yet ended.");
     }
 
-    int p1Score = player1.getHand().size() + player1Cards.size();
-    int p2Score = player2.getHand().size() + player2Cards.size();
+    int p1Score = player1.getHand().size() + player1.getCardsOnGrid().size();
+    int p2Score = player2.getHand().size() + player2.getCardsOnGrid().size();
 
     if (p1Score > p2Score) {
       return Color.RED;
@@ -173,16 +168,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   // Handles the battle phase and combo step
-  private void handleBattle(Color player, GameCard placedCard, int row, int col) {
-    Player currentPlayer;
-    List<GameCard> currentPlayerCards;
-    if (player == Color.RED) {
-      currentPlayer = player1;
-      currentPlayerCards = player1Cards;
-    } else {
-      currentPlayer = player2;
-      currentPlayerCards = player2Cards;
-    }
+  private void handleBattle(GameCard placedCard, int row, int col) {
     int[][] directions = {
             {-1, 0}, // North
             {1, 0},  // South
@@ -201,16 +187,16 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
         // Check for opponent's card and perform battle
         if (adjacentCard != null &&
-                (!currentPlayer.getHand().contains(adjacentCard) && !currentPlayerCards.contains(adjacentCard))) {
+                (!currentPlayer.getHand().contains(adjacentCard) && !currentPlayer.getCardsOnGrid().contains(adjacentCard))) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
           if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
-            if (player == Color.RED) {
-              player1Cards.add(player2Cards.remove(player2Cards.indexOf(grid.getCard(newRow, newCol))));
+            if (currentPlayer == player1) {
+              player1.getCardsOnGrid().add(player2.getCardsOnGrid().remove(player2.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
             } else {
-              player2Cards.add(player1Cards.remove(player1Cards.indexOf(grid.getCard(newRow, newCol))));
+              player2.getCardsOnGrid().add(player1.getCardsOnGrid().remove(player1.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
             }
             // grid.setCell(placedCard, newRow, newCol);  ??/
-            handleCombo(player, newRow, newCol);  // Trigger combo step
+            handleCombo(newRow, newCol);  // Trigger combo step
           }
         }
       }
@@ -218,9 +204,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   // Recursive combo logic
-  private void handleCombo(Color currentPlayer, int row, int col) {
+  private void handleCombo(int row, int col) {
     GameCard comboCard = grid.getCard(row, col);
-    handleBattle(currentPlayer, comboCard, row, col);  // Recurse for combo step
+    handleBattle(comboCard, row, col);  // Recurse for combo step
   }
 
   private CardValue getOppositeDirectionValue(GameCard card, int directionIndex) {
@@ -231,33 +217,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
       case 3: return card.west;   // East direction, compare with West
       default: throw new IllegalArgumentException("Invalid direction index");
     }
-  }
-
-  @Override
-  public List<GameCard> getRandomDeck(int size) {
-    Random rand = new Random();
-    List<GameCard> deck = new ArrayList<GameCard>();
-    for (int length = 0; length < size; length++) {
-      deck.add(new GameCard("length",
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1)));
-    }
-    return deck;
-  }
-
-  @Override
-  public List<GameCard> getRandomDeck(int size, Random rand) {
-    List<GameCard> deck = new ArrayList<GameCard>();
-    for (int length = 0; length < size; length++) {
-      deck.add(new GameCard("length",
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1),
-              CardValue.getByValue(rand.nextInt(10) + 1)));
-    }
-    return deck;
   }
 
   @Override

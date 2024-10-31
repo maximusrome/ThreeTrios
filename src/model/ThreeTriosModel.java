@@ -31,19 +31,17 @@ public interface ThreeTriosModel {
   /**
    * Play the given card from the hand to the chosen grid cell. The card is removed
    * from the hand and placed in the given cell.
-   * @param color the color associated with the player who is playing the card
    * @param cardIdxInHand a 0-index number representing the card to play from the hand
    * @param row a 0-index number representing the row of the cell to be played to
    * @param col a 0-index number representing the col of the cell to be played to
    * @throws IllegalStateException if the game has not started or the game is over
-   * @throws IllegalArgumentException if color is null or color is not either red or blue
    * @throws IllegalArgumentException if cardIdxInHand < 0 or >= to the number of cards in hand
    * @throws IllegalArgumentException if row is < 0 or >= to the number of rows in the game grid
    * @throws IllegalArgumentException if col is < 0 or >= to the number of columns in the game grid
    * @throws IllegalStateException if the cell referred to by row and col is already
    *      occupied by a card
    */
-  void playToGrid(Color color, int cardIdxInHand, int row, int col);
+  void playToGrid(int cardIdxInHand, int row, int col);
 
   /**
    * Returns if the game is over as specified by the implementation
@@ -77,34 +75,18 @@ public interface ThreeTriosModel {
   GameGrid getGameGrid();
 
   /**
-   * Returns a deck of cards with randomized values
-   *
-   * @param size the number of cards in the requested deck
-   * @return the list of randomized cards
-   */
-  public List<GameCard> getRandomDeck(int size);
-
-  /**
-   * Returns a deck of cards with randomized values determined by the given rand object
-   * @param size the number of cards in the requested deck
-   * @param rand the random object used to generate the randomized cards
-   * @return the list of randomized cards
-   */
-  public List<GameCard> getRandomDeck(int size, Random rand);
-
-  /**
    * Returns the number of rows in the game grid.
    * @return the number of rows
    * @throws IllegalStateException if the game has not started
    */
-  public int getNumGridRows();
+  int getNumGridRows();
 
   /**
    * Returns the number of columns in the game grid.
    * @return the number of columns
    * @throws IllegalStateException if the game has not started
    */
-  public int getNumGridCols();
+  int getNumGridCols();
 
   /**
    * Returns the card at the cell corresponding to the given row and column,
@@ -112,6 +94,6 @@ public interface ThreeTriosModel {
    * @return the card
    * @throws IllegalStateException if the game has not started
    */
-  public GameCard getCardAt(int row, int col);
+  GameCard getCardAt(int row, int col);
 
 }

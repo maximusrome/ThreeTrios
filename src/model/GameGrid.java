@@ -7,7 +7,7 @@ package model;
  * occupied by a card. If one of these cells contains a null card, it is empty, but can
  * be occupied. If one of these cells contains a card that is not null, it is occupied.
  */
-public final class GameGrid {
+final class GameGrid {
   private final Cell[][] grid;
 
   // Initializes the grid with the specified number of rows and columns, where each cell
@@ -63,6 +63,8 @@ public final class GameGrid {
     }
     if (cell.cellType == CellType.HOLE) {
       throw new IllegalStateException("Cannot set the card of a hole");
+    } else if (cell.cellType == CellType.OCCUPIABLE && cell.card != null) {
+      throw new IllegalStateException("Cannot set the card of a cell that is already occupied");
     } else {
       grid[row][col].card = card;
     }
