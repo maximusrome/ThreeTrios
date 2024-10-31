@@ -67,17 +67,13 @@ class ConfigReader {
   // CARD_NAME NORTH SOUTH EAST WEST
   // CARD_NAME NORTH SOUTH EAST WEST
   // ...
-  // TODO: If one of the card names is removed from the card-database-seven-cards file but
-  //    its associated values remain, does not catch that issue, instead it is caught
-  //    in the CardValue enum class however should be caught here and throw an
-  //    IllegalArgumentException
   static List<GameCard> readCardDatabase(File cardDatabase) {
     List<GameCard> cards = new ArrayList<GameCard>();
     try (Scanner scanner = new Scanner(cardDatabase)) {
-      cards.add(makeCard(scanner));
+      cards.add(makeCard(scanner, cards));
       while (scanner.hasNextLine()) {
         scanner.nextLine();
-        cards.add(makeCard(scanner));
+        cards.add(makeCard(scanner, cards));
       }
       return cards;
     } catch (FileNotFoundException e) {
@@ -87,9 +83,21 @@ class ConfigReader {
     }
   }
 
+  private static boolean nameUnique(String name, List<GameCard> currentDeck) {
+    for (GameCard card : currentDeck) {
+      if (card.cardName.equals(name)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   // Constructs a GameCard with the values scanned by the given Scanner
-  private static GameCard makeCard(Scanner scanner) {
+  private static GameCard makeCard(Scanner scanner, List<GameCard> currentDeck) {
     String cardName = tryNext(scanner);
+    if (!nameUnique(cardName, currentDeck)) {
+      throw new IllegalArgumentException("All card names must be unique");
+    }
     CardValue north = CardValue.getByAbbrev(tryNext(scanner));
     CardValue south = CardValue.getByAbbrev(tryNext(scanner));
     CardValue east = CardValue.getByAbbrev(tryNext(scanner));

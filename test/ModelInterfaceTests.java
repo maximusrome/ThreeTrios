@@ -4,15 +4,11 @@ import org.junit.Test;
 
 import java.awt.*;
 import java.io.File;
-import java.io.IOException;
 import java.util.Random;
 
 import model.CardValue;
 import model.ClassicThreeTriosModel;
 import model.ThreeTriosModel;
-import view.ClassicThreeTriosTextView;
-import view.ThreeTriosView;
-
 
 /**
  * Tests for behaviors of the ThreeTriosModel interface.
@@ -241,4 +237,8 @@ public class ModelInterfaceTests {
   public void getPlayerHandColorNotRedOrBlue() {
     modelStarted3By3.getPlayerHand(Color.ORANGE);
   }
+
+  //TODO: Test that mutating the hand produced by getPlayerHand does not affect the game state
+
+  //TODO: Test all other methods
 }
