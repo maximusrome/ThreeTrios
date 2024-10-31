@@ -1,5 +1,6 @@
 package view;
 
+import java.awt.*;
 import java.io.IOException;
 
 import model.ThreeTriosModel;
@@ -35,6 +36,60 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
 
   @Override
   public void render() throws IOException {
-    // TODO: implement this
+    try {
+      out.append(toString());
+    } catch (IOException e) {
+      throw new IOException("Could not render");
+    }
+  }
+
+  /**
+   * Constructs a String that represents the current game state of the model. It includes
+   * the current player, the current state of the grid, and the hand of the current player.
+   * It's follows this format:
+   * <ul>
+   *    <li>The player is represented as - [Player: PLAYER_COLOR]</li>
+   *    <li>A representation of the grid where each row is on a separate line,
+   *          holes are represented by empty spaces, unoccupied occupiable cells
+   *          with an underscore, and occupied occupiable cells with a letter
+   *          representing the color of the player that owns the card in that space</li>
+   *    <li>The hand is represented as - [Hand:] followed by [CARD_NAME NORTH SOUTH EAST WEST] -
+   *          each on its own line with all of the cards currently in the player's hand</li>
+   * </ul>
+   */
+  public String toString() {
+    String gameState = "";
+    // Display current player
+    String playerColor;
+    if (model.getCurrentPlayer() == Color.RED) {
+      playerColor = "RED";
+    } else {
+      playerColor = "BLUE";
+    }
+    gameState += "Player: " + playerColor + "\n";
+    // Display game grid
+    for (int row = 0; row < model.getNumGridRows(); row++) {
+      String rowRepresentation = "";
+      for (int col = 0; col < model.getNumGridCols(); col++) {
+        if (model.getCardAt(row, col) != null) {
+          if (model.cardOwner(model.getCardAt(row, col)) == Color.RED) {
+            rowRepresentation += "R";
+          } else {
+            rowRepresentation += "B";
+          }
+        } else if (model.isHole(row, col)) {
+          rowRepresentation += " ";
+        } else {
+          rowRepresentation += "_";
+        }
+      }
+      gameState += rowRepresentation + "\n";
+    }
+    // Display current player hand
+    gameState += "Hand: \n";
+    for (int idxInHand = 0; idxInHand < model.getPlayerHand(model.getCurrentPlayer()).size(); idxInHand++) {
+      gameState += model.getPlayerHand(model.getCurrentPlayer()).get(idxInHand).toString() + "\n";
+    }
+    return gameState;
   }
 }

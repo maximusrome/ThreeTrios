@@ -28,6 +28,10 @@ final class GameGrid {
     }
   }
 
+  public boolean isCellHole(int row, int col) {
+    return (grid[row][col].cellType == CellType.HOLE);
+  }
+
   // Returns the number of rows in the grid
   public int getRowCount() {
     return grid.length;

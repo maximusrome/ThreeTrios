@@ -96,4 +96,13 @@ public interface ThreeTriosModel {
    */
   GameCard getCardAt(int row, int col);
 
+  // returns the current player
+  Color getCurrentPlayer();
+
+  // returns the owning player of the given card
+  Color cardOwner(GameCard card);
+
+  // determines whether the cell at the given row, col is a hole
+  boolean isHole(int row, int col);
+
 }

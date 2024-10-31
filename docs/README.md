@@ -3,12 +3,13 @@ Three Trios project for CS3500.
 
 1. Implement the view
 2. Test the view/other model tests (including configreader exceptions)
-3. Clean up rest of documentation
-4. Extra config files/card database (look at assignment)
-5. Ensure that all exceptions specified in documentation are thrown
-6. Invariant documentation
-6. Style guide
-7. Read me
+3. ConfigReader should ensure that card names are unique (invariant-document this)
+4. Clean up rest of documentation
+5. Extra config files/card database (look at assignment)
+6. Ensure that all exceptions specified in documentation are thrown
+7. Invariant documentation
+8. Style guide
+9. Read me
 
 /**
 * Returns an integer that represents a card index in the player's hand.

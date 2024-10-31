@@ -240,4 +240,27 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     return grid.getCard(row, col);
   }
 
+  @Override
+  public Color getCurrentPlayer() {
+    if (currentPlayer == player1) {
+      return Color.RED;
+    } else {
+      return Color.BLUE;
+    }
+  }
+
+  @Override
+  public Color cardOwner(GameCard card) {
+    if (player1.getHand().contains(card) || player1.getCardsOnGrid().contains(card)) {
+      return Color.RED;
+    } else {
+      return Color.BLUE;
+    }
+  }
+
+  @Override
+  public boolean isHole(int row, int col) {
+    return grid.isCellHole(row, col);
+  }
+
 }
