@@ -7,6 +7,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Behaviors for a classic of ThreeTrios.
+ * INVARIANT: cardName is unique for all cards in the game
+ */
 public class ClassicThreeTriosModel implements ThreeTriosModel {
   private GameGrid grid;
   private Player player1;
@@ -70,9 +74,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     List<GameCard> p1Hand = new ArrayList<>(deck.subList(0, handSize));
     List<GameCard> p2Hand = new ArrayList<>(deck.subList(handSize, requiredCards));
 
-    this.player1 = new HumanPlayer(Color.RED);
+    this.player1 = new HumanPlayer();
     player1.setHand(p1Hand);
-    this.player2 = new HumanPlayer(Color.BLUE);
+    this.player2 = new HumanPlayer();
     player2.setHand(p2Hand);
     currentPlayer = player1;
     this.gameStarted = true;

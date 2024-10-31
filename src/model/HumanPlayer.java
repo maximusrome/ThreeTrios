@@ -10,21 +10,15 @@ import java.util.Scanner;
  * The human player provides input to choose cards and make moves.
  */
 class HumanPlayer implements Player {
-  private final Color color;
   private final List<GameCard> hand;
   private final List<GameCard> cardsOnGrid;
 
   /**
    * Creates a new human player with a given color.
-   * @param color the player's color
    */
-  public HumanPlayer(Color color) {
-    if (color == null) {
-      throw new IllegalArgumentException("Color cannot be null");
-    }
+  public HumanPlayer() {
     this.hand = new ArrayList<GameCard>();
     this.cardsOnGrid = new ArrayList<GameCard>();
-    this.color = color;
   }
 
   @Override

@@ -27,5 +27,13 @@ public class ClassicModelImplementationTests {
     Assert.assertEquals("SkyWhale 8 A 1 3", cardString);
   }
 
+  //TODO: Test readGridConfig
+
+  //TODO: Test readCardDatabase
+
+  //TODO: Test all GameGrid behaviors
+
+  //TODO: Test all HumanPlayer behaviors
+
 }
 

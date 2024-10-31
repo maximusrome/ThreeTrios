@@ -3,7 +3,7 @@ package model;
 /**
  * Representation of a card in the game of Three Trios that has
  * four values: north, south, east, and west. These values
- * correspond to their positioning on the card
+ * correspond to their positioning on the card.
  */
 
 public final class GameCard {

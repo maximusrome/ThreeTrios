@@ -241,4 +241,8 @@ public class ModelInterfaceTests {
   public void getPlayerHandColorNotRedOrBlue() {
     modelStarted3By3.getPlayerHand(Color.ORANGE);
   }
+
+  //TODO: Test that mutating the hand produced by getPlayerHand does not affect the game state
+
+  //TODO: Test all other methods
 }
