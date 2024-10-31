@@ -1,13 +1,13 @@
 # threetrios
 Three Trios project for CS3500.
 
-1. Implement the view
+1. Implement the view DONE
 2. Test the view/other model tests (including configreader exceptions)
-3. ConfigReader should ensure that card names are unique (invariant-document this)
+3. ConfigReader should ensure that card names are unique (invariant-document this) DONE
 4. Clean up rest of documentation
 5. Extra config files/card database (look at assignment)
 6. Ensure that all exceptions specified in documentation are thrown
-7. Invariant documentation
+7. Invariant documentation DONE
 8. Style guide
 9. Read me
 
