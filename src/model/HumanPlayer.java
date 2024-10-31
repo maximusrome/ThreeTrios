@@ -3,7 +3,6 @@ package model;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 /**
  * Represents a human player in the game of Three Trios.

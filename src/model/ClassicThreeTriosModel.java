@@ -176,24 +176,29 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
             {0, -1}   // East
     };
 
-    CardValue[] placedCardValues = {placedCard.north, placedCard.south, placedCard.west, placedCard.east};
+    CardValue[] placedCardValues = {
+            placedCard.north, placedCard.south, placedCard.west, placedCard.east};
 
     for (int i = 0; i < directions.length; i++) {
       int newRow = row + directions[i][0];
       int newCol = col + directions[i][1];
 
-      if (newRow >= 0 && newRow < grid.getRowCount() && newCol >= 0 && newCol < grid.getColCount()) {
+      if (newRow >= 0 && newRow < grid.getRowCount()
+              && newCol >= 0 && newCol < grid.getColCount()) {
         GameCard adjacentCard = grid.getCard(newRow, newCol);
 
         // Check for opponent's card and perform battle
         if (adjacentCard != null &&
-                (!currentPlayer.getHand().contains(adjacentCard) && !currentPlayer.getCardsOnGrid().contains(adjacentCard))) {
+                (!currentPlayer.getHand().contains(adjacentCard)
+                        && !currentPlayer.getCardsOnGrid().contains(adjacentCard))) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
           if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
             if (currentPlayer == player1) {
-              player1.getCardsOnGrid().add(player2.getCardsOnGrid().remove(player2.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
+              player1.getCardsOnGrid().add(player2.getCardsOnGrid().remove(
+                      player2.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
             } else {
-              player2.getCardsOnGrid().add(player1.getCardsOnGrid().remove(player1.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
+              player2.getCardsOnGrid().add(player1.getCardsOnGrid().remove(
+                      player1.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
             }
             // grid.setCell(placedCard, newRow, newCol);  ??/
             handleCombo(newRow, newCol);  // Trigger combo step

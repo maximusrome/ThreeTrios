@@ -1,9 +1,5 @@
 package model;
 
-import model.GameCard;
-import model.GameGrid;
-
-import java.awt.*;
 import java.util.List;
 
 /**

@@ -87,7 +87,8 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
     }
     // Display current player hand
     gameState += "Hand: \n";
-    for (int idxInHand = 0; idxInHand < model.getPlayerHand(model.getCurrentPlayer()).size(); idxInHand++) {
+    for (int idxInHand = 0; idxInHand < model.getPlayerHand(
+            model.getCurrentPlayer()).size(); idxInHand++) {
       gameState += model.getPlayerHand(model.getCurrentPlayer()).get(idxInHand).toString() + "\n";
     }
     return gameState;

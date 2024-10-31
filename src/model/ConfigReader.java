@@ -34,7 +34,7 @@ class ConfigReader {
 
       // Populate the array of types by scanning each line in the config file
       for (int row = 0; row < rows; row++) {
-          char[] rowOfCells = tryNextLine(scanner).toCharArray();
+        char[] rowOfCells = tryNextLine(scanner).toCharArray();
         for (int col = 0; col < cols; col++) {
           char currentCell;
           try {

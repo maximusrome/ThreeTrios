@@ -3,7 +3,6 @@ package model;
 import java.awt.*;
 import java.io.File;
 import java.util.List;
-import java.util.Random;
 
 /**
  * Behaviors for a game of ThreeTrios.
