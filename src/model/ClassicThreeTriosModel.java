@@ -47,14 +47,12 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     // Read the grid configuration and card database
     GameGrid gameGrid;
     List<GameCard> deck;
-
     try {
       gameGrid = ConfigReader.readGridConfig(gridConfig);
       deck = ConfigReader.readCardDatabase(cardDatabase);
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Error in configuration file: " + e.getMessage());
     }
-
     this.grid = gameGrid;
 
     // Ensure enough cards to fill the grid and players' hands
@@ -67,7 +65,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
       throw new IllegalArgumentException("Not enough cards to fill the grid and players' hands.");
     }
 
-    // Shuffle and deal cards to players
+    // Shuffle and populate player hands
     if (rand == null) {
       Collections.shuffle(deck);
     } else {
@@ -83,7 +81,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     player2.setHand(p2Hand);
     currentPlayer = player1;
     this.gameStarted = true;
-    this.gameOver = false;
   }
 
   @Override
@@ -95,6 +92,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
       throw new IllegalStateException("Game is over");
     }
 
+    // Remove card from player hand and add it to the grid.
+    // Ensures that the player object recognizes this
     GameCard chosenCard;
     chosenCard = currentPlayer.removeCardFromHand(cardIdxInHand);
     currentPlayer.getCardsOnGrid().add(chosenCard);
@@ -111,11 +110,12 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     // Handle the battle phase
     handleBattle(chosenCard, row, col);
 
-    // Check for game-over condition
+    // Check for game-over condition and update if necessary
     if (grid.isGridFull()) {
       gameOver = true;
     }
 
+    // Switch player turn
     if (currentPlayer == player1) {
       currentPlayer = player2;
     } else {
