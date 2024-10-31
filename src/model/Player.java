@@ -9,26 +9,34 @@ import java.util.List;
 interface Player {
 
   /**
-   * Sets the hand of the Player to the given list of cards
-   * @param hand the given list of cards
-   * @throws IllegalArgumentException if the given list of cards is null
+   * Sets the player's hand to the specified list of cards.
+   *
+   * @param hand  the list of cards to set as the player's hand.
+   * @throws IllegalArgumentException if the specified list of cards is null.
    */
   void setHand(List<GameCard> hand);
 
   /**
-   * Gets the current hand of cards the player holds.
-   * @return the player's current hand
+   * Returns the player's current hand of cards.
+   *
+   * @return the list representing the player's current hand.
    */
   List<GameCard> getHand();
 
   /**
-   * Removes the card from the player's hand at the given index.
-   * @param index the index of the card to remove
-   * @return the card that was removed
-   * @throws IllegalArgumentException if the given index is less than 0 or greater than
-   * or equal to the number of cards in the Player's hand
+   * Removes and returns the card from the player's hand at the specified index.
+   *
+   * @param index  the index of the card to remove.
+   * @return the card that was removed from the player's hand.
+   * @throws IllegalArgumentException if the index is less than 0 or greater than
+   *                                  or equal to the number of cards in the player's hand.
    */
   GameCard removeCardFromHand(int index);
 
+  /**
+   * Returns the list of cards the player currently has on the game grid.
+   *
+   * @return the list of cards on the grid.
+   */
   List<GameCard> getCardsOnGrid();
 }
