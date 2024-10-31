@@ -1,23 +1,18 @@
 package view;
 
-import java.awt.*;
+import java.awt.Color;
 import java.io.IOException;
 
 import model.ThreeTriosModel;
 
+/**
+ * ClassicThreeTriosTextView represents the text-based view for the Three Trios game.
+ * This view outputs the game state and messages to the console or a specified
+ * Appendable object, showing the current player, game grid, and player hand.
+ */
 public class ClassicThreeTriosTextView implements ThreeTriosView {
   private final ThreeTriosModel model;
   private final Appendable out;
-
-  /**
-   * Creates a ClassicThreeTriosTextView where game states and messages are
-   * displayed in the console.
-   * @param model the model that is represented by the view
-   */
-  public ClassicThreeTriosTextView(ThreeTriosModel model) {
-    this.model = model;
-    this.out = System.out;
-  }
 
   /**
    * Creates a ClassicThreeTriosTextView where game states and messages
@@ -57,6 +52,12 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
     }
   }
 
+  /**
+   * Generates a string representation of the current game state,
+   * including the current player, the game grid, and the player's hand.
+   *
+   * @return a string representation of the current game state
+   */
   public String toString() {
     String gameState = "";
     // Display current player

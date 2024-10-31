@@ -1,6 +1,6 @@
 package model;
 
-import java.awt.*;
+import java.awt.Color;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,12 +20,23 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   private boolean gameOver;
   private Random rand;
 
+  /**
+   * Default constructor for ClassicThreeTriosModel.
+   * Initializes a new game model without a predefined Random instance.
+   * Game start and game-over statuses are set to false by default.
+   */
   public ClassicThreeTriosModel() {
     this.gameStarted = false;
     this.gameOver = false;
     this.rand = null;
   }
 
+  /**
+   * Constructor for ClassicThreeTriosModel with a specific Random instance.
+   * This constructor allows control over random events in the game, useful for testing.
+   *
+   * @param rand the Random instance to be used for random events in the game
+   */
   public ClassicThreeTriosModel(Random rand) {
     this.gameStarted = false;
     this.gameOver = false;
@@ -166,25 +177,17 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
   }
 
-  @Override
-  public GameGrid getGameGrid() {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
-    return grid.copyGrid();
-  }
-
   // Handles the battle phase and combo step
   private void handleBattle(GameCard placedCard, int row, int col) {
     int[][] directions = {
             {-1, 0}, // North
             {1, 0},  // South
-            {0, 1}, // West
-            {0, -1}   // East
+            {0, 1},  // West
+            {0, -1}  // East
     };
 
-    CardValue[] placedCardValues = {
-            placedCard.north, placedCard.south, placedCard.west, placedCard.east};
+    CardValue[] placedCardValues = {placedCard.north, placedCard.south,
+                                    placedCard.west, placedCard.east};
 
     for (int i = 0; i < directions.length; i++) {
       int newRow = row + directions[i][0];
@@ -195,8 +198,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
         GameCard adjacentCard = grid.getCard(newRow, newCol);
 
         // Check for opponent's card and perform battle
-        if (adjacentCard != null &&
-                (!currentPlayer.getHand().contains(adjacentCard)
+        if (adjacentCard != null
+                && (!currentPlayer.getHand().contains(adjacentCard)
                         && !currentPlayer.getCardsOnGrid().contains(adjacentCard))) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
           if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
@@ -207,7 +210,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
               player2.getCardsOnGrid().add(player1.getCardsOnGrid().remove(
                       player1.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
             }
-            // grid.setCell(placedCard, newRow, newCol);  ??/
             handleCombo(newRow, newCol);  // Trigger combo step
           }
         }

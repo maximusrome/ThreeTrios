@@ -23,18 +23,31 @@ public enum CardValue {
     this.value = value;
   }
 
-  // Returns the abbreviation of the CardValue
+  /**
+   * Returns the abbreviation of the CardValue.
+   *
+   * @return the abbreviation as a String
+   */
   public String getAbbrev() {
     return abbrev;
   }
 
-  // Returns the value of the CardValue
+  /**
+   * Returns the value of the CardValue.
+   *
+   * @return the integer value associated with the CardValue
+   */
   public int getValue() {
     return value;
   }
 
-  // Returns the CardValue associated with the given abbreviation
-  // Throws an IllegalArgumentException if there does not exist any such CardValue
+  /**
+   * Returns the CardValue associated with the given abbreviation.
+   *
+   * @param abbrev the abbreviation of the CardValue to retrieve
+   * @return the CardValue with the specified abbreviation
+   * @throws IllegalArgumentException if no CardValue exists with the given abbreviation
+   */
   public static CardValue getByAbbrev(String abbrev) {
     for (CardValue val : CardValue.values()) {
       if (val.getAbbrev().equals(abbrev)) {
@@ -44,8 +57,13 @@ public enum CardValue {
     throw new IllegalArgumentException("No enum constant with abbrev: " + abbrev);
   }
 
-  // Returns the CardValue associated with the given value
-  // Throws an IllegalArgumentException if there does not exist any such CardValue
+  /**
+   * Returns the CardValue associated with the given integer value.
+   *
+   * @param value the integer value of the CardValue to retrieve
+   * @return the CardValue with the specified integer value
+   * @throws IllegalArgumentException if no CardValue exists with the given integer value
+   */
   public static CardValue getByValue(int value) {
     for (CardValue val : CardValue.values()) {
       if (val.getValue() == value) {
