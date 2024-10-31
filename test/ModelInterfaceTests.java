@@ -18,14 +18,23 @@ public class ModelInterfaceTests {
   ThreeTriosModel modelStarted3By3;
   ThreeTriosModel modelGameOver;
   ThreeTriosModel modelNotStarted;
+  ThreeTriosModel gameStarted5By5;
   File gridConfig3By3;
   File cardDatabase7Cards;
+  File gridConfig5By5;
+  File cardDatabase18Cards;
 
   @Before
   public void init() {
     modelStarted3By3 = new ClassicThreeTriosModel(new Random(1));
     modelGameOver = new ClassicThreeTriosModel(new Random(1));
     modelNotStarted = new ClassicThreeTriosModel();
+    gameStarted5By5 = new ClassicThreeTriosModel(new Random(1));
+    gridConfig5By5 = new File("docs" + File.separator +
+            "grid-five-by-five");
+    cardDatabase18Cards = new File("docs" + File.separator +
+            "card-database-eighteen-cards");
+    gameStarted5By5.startGame(gridConfig5By5, cardDatabase18Cards);
     gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
     cardDatabase7Cards = new File("docs" + File.separator +
@@ -238,7 +247,84 @@ public class ModelInterfaceTests {
     modelStarted3By3.getPlayerHand(Color.ORANGE);
   }
 
-  //TODO: Test that mutating the hand produced by getPlayerHand does not affect the game state
+  @Test
+  public void mutatingGetPlayerHandResultNoEffectOnGame() {
+    modelStarted3By3.getPlayerHand(Color.RED).addAll(modelStarted3By3.getPlayerHand(Color.BLUE));
+    Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.RED).size());
+  }
 
-  //TODO: Test all other methods
+  @Test
+  public void getNumGridRows() {
+    Assert.assertEquals(3, modelStarted3By3.getNumGridRows());
+    Assert.assertEquals(5, gameStarted5By5.getNumGridRows());
+  }
+  @Test(expected = IllegalStateException.class)
+  public void getNumGridRowsBeforeGameStart() {
+    modelNotStarted.getNumGridRows();
+  }
+
+  @Test
+  public void getNumGridCols() {
+    Assert.assertEquals(3, modelStarted3By3.getNumGridCols());
+    Assert.assertEquals(5, gameStarted5By5.getNumGridCols());
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void getNumGridColsBeforeGameStart() {
+    modelNotStarted.getNumGridCols();
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void getCardAtBeforeGameStart() {
+    modelNotStarted.getCardAt(0, 0);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void getCardAtInvalidRowOrColumn() {
+    modelStarted3By3.getCardAt(10, 0);
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void getCurrentPlayerBeforeGameStart() {
+    modelNotStarted.getCurrentPlayer();
+  }
+
+  @Test
+  public void getCurrentPlayer() {
+    ThreeTriosModel model = new ClassicThreeTriosModel(new Random(3));
+    model.startGame(gridConfig3By3, cardDatabase7Cards);
+    Assert.assertEquals(Color.RED, model.getCurrentPlayer());
+    model.playToGrid(0, 0, 1);
+    Assert.assertEquals(Color.BLUE, model.getCurrentPlayer());
+    model.playToGrid( 0, 1, 1);
+    Assert.assertEquals(Color.RED, model.getCurrentPlayer());
+    model.playToGrid(0, 2, 1);
+    Assert.assertEquals(Color.BLUE, model.getCurrentPlayer());
+  }
+
+  //TODO: Test cardOwner
+  @Test(expected = IllegalStateException.class)
+  public void cardOwnerBeforeGameStart() {
+    modelStarted3By3.cardOwner(modelStarted3By3.getCardAt(0, 0));
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void cardOwnerCardNotInGame() {
+    modelStarted3By3.cardOwner(gameStarted5By5.getPlayerHand(Color.RED).get(4));
+  }
+
+  @Test
+  public void cardOwnerRed() {
+    Assert.assertEquals(Color.RED,
+            modelStarted3By3.cardOwner(modelStarted3By3.getPlayerHand(Color.RED).get(1)));
+  }
+
+  @Test
+  public void cardOwnerBlue() {}
+
+
+
+
+  //TODO: Test isHole
+
 }
