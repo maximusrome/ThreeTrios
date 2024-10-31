@@ -1,5 +1,15 @@
-# threetrios
-Three Trios project for CS3500.
+# Three Trios
+
+Here lies the game of Three Trios! Three Trios is played by two players who take turns placing
+cards on a regular grid. The placement of cards on the board initiates battles, where players can win
+ownership of their opponent's cards
+
+
+
+The game is played by two players who take turns placing cards on a regular grid.
+* The placement of cards on the board initiates battles, where players can win over
+* cards of the other player. The goal of the game is to end with the most cards in
+* total, including both in hand and on board, when the grid has been entirely filled.
 
 1. Implement the view DONE
 2. Test the view/other model tests (including configreader exceptions)
