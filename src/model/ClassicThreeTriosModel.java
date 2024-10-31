@@ -261,7 +261,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   @Override
-  public int getNumRows() {
+  public int getNumGridRows() {
     if (!gameStarted) {
       throw new IllegalStateException("Game has not yet started");
     }
@@ -269,7 +269,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   @Override
-  public int getNumCols() {
+  public int getNumGridCols() {
     if (!gameStarted) {
       throw new IllegalStateException("Game has not yet started");
     }

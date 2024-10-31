@@ -97,14 +97,14 @@ public interface ThreeTriosModel {
    * @return the number of rows
    * @throws IllegalStateException if the game has not started
    */
-  public int getNumRows();
+  public int getNumGridRows();
 
   /**
    * Returns the number of columns in the game grid.
    * @return the number of columns
    * @throws IllegalStateException if the game has not started
    */
-  public int getNumCols();
+  public int getNumGridCols();
 
   /**
    * Returns the card at the cell corresponding to the given row and column,

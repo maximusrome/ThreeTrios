@@ -41,8 +41,8 @@ public class ModelInterfaceTests {
   // Ensures that a valid call to startGame initializes the game grid and player's hands properly
   @Test
   public void validStartGame() {
-    Assert.assertEquals(3, modelStarted3By3.getNumRows());
-    Assert.assertEquals(3, modelStarted3By3.getNumCols());
+    Assert.assertEquals(3, modelStarted3By3.getNumGridRows());
+    Assert.assertEquals(3, modelStarted3By3.getNumGridCols());
     Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.RED).size());
     Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.BLUE).size());
   }
@@ -151,6 +151,16 @@ public class ModelInterfaceTests {
     Assert.assertFalse(modelStarted3By3.isGameOver());
   }
 
+  @Test(expected = IllegalStateException.class)
+  public void winningPlayerBeforeStart() {
+    modelNotStarted.winningPlayer();
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void winningPlayerBeforeEnd() {
+    modelStarted3By3.winningPlayer();
+  }
+
   // Ensure that when the blue player has more cards than the red player after the game
   // has ended, the color blue is returned by the winningPlayer method
   @Test
@@ -207,4 +217,30 @@ public class ModelInterfaceTests {
     Assert.assertNull(lengthyGame.winningPlayer());
   }
 
+  @Test
+  public void getPlayerHandStartOfGame() {
+    Assert.assertEquals(modelStarted3By3.getPlayerHand(Color.RED).size(),
+            modelStarted3By3.getPlayerHand(Color.BLUE).size());
+  }
+
+  @Test
+  public void getPlayerHandEmptyAfterFullGame() {
+    Assert.assertEquals(0, modelGameOver.getPlayerHand(Color.RED).size());
+    Assert.assertEquals(1, modelGameOver.getPlayerHand(Color.BLUE).size());
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void getPlayerHandBeforeGameStart() {
+    modelNotStarted.getPlayerHand(Color.RED);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void getPlayerHandNullColor() {
+    modelStarted3By3.getPlayerHand(null);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void getPlayerHandColorNotRedOrBlue() {
+    modelStarted3By3.getPlayerHand(Color.ORANGE);
+  }
 }
