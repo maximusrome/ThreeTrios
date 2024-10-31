@@ -125,6 +125,8 @@ public interface ThreeTriosModel {
    * @param card the player's card
    * @return the color of the player
    * @throws IllegalStateException if the game has not started
+   * @throws IllegalArgumentException if the given card is null or is not in either
+   * of the players hands or not on the grid (meaning the card is not a part of the game)
    */
   Color cardOwner(GameCard card);
 
@@ -134,6 +136,8 @@ public interface ThreeTriosModel {
    * @param col the row of the column
    * @return true if the cell is a hole, false if not
    * @throws IllegalStateException if the game has not started
+   * @throws IllegalArgumentException if the given row and col do not correspond
+   *    to a cell in the grid
    */
   boolean isHole(int row, int col);
 

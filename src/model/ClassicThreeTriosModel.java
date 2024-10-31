@@ -37,8 +37,11 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     if (gridConfig == null || cardDatabase == null) {
       throw new IllegalArgumentException("Config files cannot be null");
     }
-    if (gameStarted || gameOver) {
-      throw new IllegalStateException("The game has already started or the game is over");
+    if (gameStarted) {
+      throw new IllegalStateException("Game already started");
+    }
+    if (gameOver) {
+      throw new IllegalStateException("Game has ended");
     }
 
     // Read the grid configuration and card database
@@ -86,10 +89,10 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   @Override
   public void playToGrid(int cardIdxInHand, int row, int col) {
     if (!gameStarted) {
-      throw new IllegalStateException("Game has not started.");
+      throw new IllegalStateException("Game has not started");
     }
     if (gameOver) {
-      throw new IllegalStateException("Game is over.");
+      throw new IllegalStateException("Game is over");
     }
 
     GameCard chosenCard;
@@ -123,7 +126,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   @Override
   public boolean isGameOver() {
     if (!gameStarted) {
-      throw new IllegalStateException("Game has not started.");
+      throw new IllegalStateException("Game has not started");
     }
     return gameOver;
   }
@@ -131,10 +134,10 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   @Override
   public Color winningPlayer() {
     if (!gameStarted) {
-      throw new IllegalStateException("The game has not started.");
+      throw new IllegalStateException("Game has not started");
     }
     if (!gameOver) {
-      throw new IllegalStateException("The game has not yet ended.");
+      throw new IllegalStateException("Game has not ended");
     }
 
     int p1Score = player1.getHand().size() + player1.getCardsOnGrid().size();
@@ -152,7 +155,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   @Override
   public List<GameCard> getPlayerHand(Color color) {
     if (!gameStarted) {
-      throw new IllegalStateException("Game has not started.");
+      throw new IllegalStateException("Game has not started");
     }
     if (color == Color.RED) {
       return player1.getHand();
@@ -166,7 +169,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   @Override
   public GameGrid getGameGrid() {
     if (!gameStarted) {
-      throw new IllegalStateException("Game has not started.");
+      throw new IllegalStateException("Game has not started");
     }
     return grid.copyGrid();
   }
@@ -231,7 +234,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   @Override
   public int getNumGridRows() {
     if (!gameStarted) {
-      throw new IllegalStateException("Game has not yet started");
+      throw new IllegalStateException("Game has not started");
     }
     return grid.getRowCount();
   }
@@ -239,18 +242,24 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   @Override
   public int getNumGridCols() {
     if (!gameStarted) {
-      throw new IllegalStateException("Game has not yet started");
+      throw new IllegalStateException("Game has not started");
     }
     return grid.getColCount();
   }
 
   @Override
   public GameCard getCardAt(int row, int col) {
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not started");
+    }
     return grid.getCard(row, col);
   }
 
   @Override
   public Color getCurrentPlayer() {
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not started");
+    }
     if (currentPlayer == player1) {
       return Color.RED;
     } else {
@@ -260,6 +269,12 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
   @Override
   public Color cardOwner(GameCard card) {
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not started");
+    }
+    if (card == null) {
+      throw new IllegalArgumentException("Given card is null");
+    }
     if (player1.getHand().contains(card) || player1.getCardsOnGrid().contains(card)) {
       return Color.RED;
     } else {
@@ -269,7 +284,16 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
   @Override
   public boolean isHole(int row, int col) {
-    return grid.isCellHole(row, col);
+    boolean isHole;
+    if (!gameStarted) {
+      throw new IllegalStateException("Game has not started");
+    }
+    try {
+      isHole = grid.isCellHole(row, col);
+    } catch (IndexOutOfBoundsException e) {
+      throw new IllegalArgumentException("The given row, col do not correspond to a grid cell");
+    }
+    return isHole;
   }
 
 }
