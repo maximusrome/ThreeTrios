@@ -1,11 +1,9 @@
 package model;
 
-import java.awt.Color;
 import java.io.File;
-import java.util.List;
 
 /**
- * Behaviors for a game of ThreeTrios.
+ * Behaviors for a game of ThreeTrios. Includes both observations and operations.
  * The game is played by two players who take turns placing cards on a regular grid.
  * The placement of cards on the board initiates battles, where players can win over
  * cards of the other player. The goal of the game is to end with the most cards in

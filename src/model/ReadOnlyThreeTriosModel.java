@@ -1,8 +1,11 @@
 package model;
 
-import java.awt.*;
+import java.awt.Color;
 import java.util.List;
 
+/**
+ * Observations for a read-only version of the ThreeTriosModel.
+ */
 public interface ReadOnlyThreeTriosModel {
 
   /**

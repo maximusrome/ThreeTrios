@@ -3,12 +3,12 @@ package view;
 import java.io.IOException;
 
 /**
- * Behaviors for rendering a view of the Three Trios game.
+ * Behaviors for rendering the state of a ThreeTrios model.
  */
 public interface ThreeTriosView {
 
   /**
-   * Renders a model in some manner (e.g. as text, or as graphics, etc.).
+   * Renders a visual representation of the model (either as text, gui, etc.).
    * @throws IOException if the rendering fails for some reason
    */
   void render() throws IOException;
