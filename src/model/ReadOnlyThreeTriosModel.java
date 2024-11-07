@@ -82,4 +82,15 @@ public interface ReadOnlyThreeTriosModel {
    */
   boolean isHole(int row, int col);
 
+  /**
+   * Determines the number of cards that the current player can flip if they
+   * play the card at the given hand index to the grid cell at the given row and column
+   * @param cardIdxInHand the index of the card to theoretically be played
+   * @param row the row of the cell to theoretically play to
+   * @param col the column of the cell to theoretically play to
+   * @return the number of cards the player can flip
+   */
+  // TODO: Add possible exceptions!
+  int howManyFlips(int cardIdxInHand, int row, int col);
+
 }

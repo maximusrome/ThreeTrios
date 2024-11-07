@@ -29,7 +29,7 @@ class ConfigReader {
         throw new IllegalArgumentException("Config file not formatted properly");
       }
       // Initialize 2D array of types with the scanned number of rows and columns
-      GameGrid.CellType[][] types = new GameGrid.CellType[rows][cols];
+      CellType[][] types = new CellType[rows][cols];
       tryNextLine(scanner);
 
       // Populate the array of types by scanning each line in the config file
@@ -43,9 +43,9 @@ class ConfigReader {
             throw new IllegalArgumentException("Config file is not formatted properly");
           }
           if (currentCell == 'C') {
-            types[row][col] = GameGrid.CellType.OCCUPIABLE;
+            types[row][col] = CellType.OCCUPIABLE;
           } else if (currentCell == 'X') {
-            types[row][col] = GameGrid.CellType.HOLE;
+            types[row][col] = CellType.HOLE;
           } else {
             throw new IllegalArgumentException("Config file is not formatted properly");
           }

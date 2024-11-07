@@ -120,7 +120,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
 
     // Handle the battle phase
-    handleBattle(chosenCard, row, col);
+    handleBattle(grid, chosenCard, row, col);
 
     // Check for game-over condition and update if necessary
     if (grid.isGridFull()) {
@@ -179,7 +179,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   // Handles the battle phase and combo step
-  private void handleBattle(GameCard placedCard, int row, int col) {
+  private void handleBattle(GameGrid grid, GameCard placedCard, int row, int col) {
     int[][] directions = {
             {-1, 0}, // North
             {1, 0},  // South
@@ -211,7 +211,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
               player2.getCardsOnGrid().add(player1.getCardsOnGrid().remove(
                       player1.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
             }
-            handleCombo(newRow, newCol);  // Trigger combo step
+            handleCombo(grid, newRow, newCol);  // Trigger combo step
           }
         }
       }
@@ -219,9 +219,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   // Recursive combo logic
-  private void handleCombo(int row, int col) {
+  private void handleCombo(GameGrid grid, int row, int col) {
     GameCard comboCard = grid.getCard(row, col);
-    handleBattle(comboCard, row, col);  // Recurse for combo step
+    handleBattle(grid, comboCard, row, col);  // Recurse for combo step
   }
 
   private CardValue getOppositeDirectionValue(GameCard card, int directionIndex) {
@@ -303,6 +303,22 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
       throw new IllegalArgumentException("The given row, col do not correspond to a grid cell");
     }
     return isHole;
+  }
+
+  @Override
+  public int howManyFlips(int cardIdxInHand, int row, int col) {
+    // TODO: Implement this
+    // TODO: Create private playToGrid and handleBattle helpers that do the bulk of the
+    //        heavy-lifting and take in grids as a param however the public functions will
+    //        call the helpers with the models grid as an arg whereas when used for this function
+    //        with a copy of the grid, the helper can be called directly so as to not muatate the
+    //        current game grid.
+    // copy grid
+    // play card to a cell in the copy
+    // handle the battle using the copy
+    // calculate the number of player cards on grid after play compared to before
+    // return that number
+    return 0; // stub
   }
 
 }

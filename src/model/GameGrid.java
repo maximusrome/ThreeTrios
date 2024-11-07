@@ -45,7 +45,7 @@ final class GameGrid {
   public boolean isGridFull() {
     for (int row = 0; row < getRowCount(); row++) {
       for (int col = 0; col < getColCount(); col++) {
-        if (getCard(row, col) == null && grid[row][col].cellType == GameGrid.CellType.OCCUPIABLE) {
+        if (getCard(row, col) == null && grid[row][col].cellType == CellType.OCCUPIABLE) {
           return false;
         }
       }
@@ -98,13 +98,6 @@ final class GameGrid {
   // Returns the card occupying the given cell or null if there isn't one
   public GameCard getCard(int row, int col) {
     return grid[row][col].card;
-  }
-
-  // Represents whether a cell is occupiable or not
-  public enum CellType {
-    HOLE,
-    OCCUPIABLE;
-
   }
 
   /**
