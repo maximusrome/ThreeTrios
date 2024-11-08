@@ -11,6 +11,7 @@ import java.io.File;
  */
 public interface ThreeTriosModel extends ReadOnlyThreeTriosModel {
 
+
   /**
    * Starts the game with the options provided in the given config file reader.
    * Cards from the cardDatabase file are always shuffled before the start of the game.
@@ -36,7 +37,9 @@ public interface ThreeTriosModel extends ReadOnlyThreeTriosModel {
    *      the grids and players hands or the number of cells in the grid is not odd
    * @throws IllegalArgumentException if the gridConfig or cardDatabase file is null
    */
+  /*
   void startGame(File gridConfig, File cardDatabase);
+  */
 
   /**
    * Play the given card from the hand to the chosen grid cell. The card is removed
@@ -45,7 +48,7 @@ public interface ThreeTriosModel extends ReadOnlyThreeTriosModel {
    * @param cardIdxInHand a 0-index number representing the card to play from the hand
    * @param row a 0-index number representing the row of the cell to be played to
    * @param col a 0-index number representing the col of the cell to be played to
-   * @throws IllegalStateException if the game has not started or the game is over
+   * @throws IllegalStateException if the game is over
    * @throws IllegalArgumentException if cardIdxInHand < 0 or >= to the number of cards in hand
    * @throws IllegalArgumentException if row is < 0 or >= to the number of rows in the game grid
    * @throws IllegalArgumentException if col is < 0 or >= to the number of columns in the game grid

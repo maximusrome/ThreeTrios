@@ -8,6 +8,7 @@ import java.util.Random;
 
 import model.CardValue;
 import model.ClassicThreeTriosModel;
+import model.PlayerColor;
 import model.ThreeTriosModel;
 
 /**
@@ -46,62 +47,12 @@ public class ModelInterfaceTests {
     modelGameOver.playToGrid(0, 2, 1);
   }
 
-  // Ensures that a valid call to startGame initializes the game grid and player's hands properly
-  @Test
-  public void validStartGame() {
-    Assert.assertEquals(3, modelStarted3By3.getNumGridRows());
-    Assert.assertEquals(3, modelStarted3By3.getNumGridCols());
-    Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.RED).size());
-    Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.BLUE).size());
-  }
-
-  @Test(expected = IllegalStateException.class)
-  public void startGameTwice() {
-    modelStarted3By3.startGame(gridConfig3By3, cardDatabase7Cards);
-  }
-
-  @Test(expected = IllegalStateException.class)
-  public void startGameAfterGameEnded() {
-    modelGameOver.startGame(gridConfig3By3, cardDatabase7Cards);
-  }
-
-  @Test(expected = IllegalArgumentException.class)
-  public void startGameNullFiles() {
-    modelNotStarted.startGame(null, null);
-  }
-
-  // Ensures that when the files passed to startGame do not follow the appropriate format
-  // an IllegalArgumentException is thrown
-  @Test(expected = IllegalArgumentException.class)
-  public void startGameBadFileFormatting() {
-    File badFormat = new File("docs" + File.separator +
-            "bad-format");
-    modelNotStarted.startGame(badFormat, badFormat);
-  }
-
-  // Ensures that an IllegalArgumentException is thrown when the given grid-config file is
-  // properly formatted but produces a grid with an even number of cells
-  @Test(expected = IllegalArgumentException.class)
-  public void startGameGridWithEvenNumCells() {
-    File badGrid = new File("docs" + File.separator + "grid-even-num-cells");
-    modelNotStarted.startGame(badGrid, cardDatabase7Cards);
-  }
-
-  // Ensures that an IllegalArgumentException is thrown when the given card-database file
-  // is properly formatted but does not produce enough cards to fill each player's hand as well
-  // as all occupiable cells in the game grid
-  @Test(expected = IllegalArgumentException.class)
-  public void startGameNotEnoughCardsInDatabase() {
-    File badCardDb = new File("docs" + File.separator + "card-database-three-cards");
-    modelNotStarted.startGame(gridConfig3By3, badCardDb);
-  }
-
   // Ensure that playing to grid removes the appropriate card from the player's hand
   // and places it into the proper spot in the game grid
   @Test
   public void initialPlayToGrid() {
     modelStarted3By3.playToGrid(0, 0, 1);
-    Assert.assertEquals(1, modelStarted3By3.getPlayerHand(Color.RED).size());
+    Assert.assertEquals(1, modelStarted3By3.getPlayerHand(PlayerColor.RED).size());
     Assert.assertNotNull(modelStarted3By3.getCardAt(0, 1));
     Assert.assertEquals(CardValue.TEN, modelStarted3By3.getCardAt(0, 1).north);
     Assert.assertEquals(CardValue.TWO, modelStarted3By3.getCardAt(0, 1).south);
@@ -222,19 +173,19 @@ public class ModelInterfaceTests {
 
   @Test
   public void getPlayerHandStartOfGame() {
-    Assert.assertEquals(modelStarted3By3.getPlayerHand(Color.RED).size(),
-            modelStarted3By3.getPlayerHand(Color.BLUE).size());
+    Assert.assertEquals(modelStarted3By3.getPlayerHand(PlayerColor.RED).size(),
+            modelStarted3By3.getPlayerHand(PlayerColor.BLUE).size());
   }
 
   @Test
   public void getPlayerHandEmptyAfterFullGame() {
-    Assert.assertEquals(0, modelGameOver.getPlayerHand(Color.RED).size());
-    Assert.assertEquals(1, modelGameOver.getPlayerHand(Color.BLUE).size());
+    Assert.assertEquals(0, modelGameOver.getPlayerHand(PlayerColor.RED).size());
+    Assert.assertEquals(1, modelGameOver.getPlayerHand(PlayerColor.BLUE).size());
   }
 
   @Test(expected = IllegalStateException.class)
   public void getPlayerHandBeforeGameStart() {
-    modelNotStarted.getPlayerHand(Color.RED);
+    modelNotStarted.getPlayerHand(PlayerColor.RED);
   }
 
   @Test(expected = IllegalArgumentException.class)
@@ -242,15 +193,11 @@ public class ModelInterfaceTests {
     modelStarted3By3.getPlayerHand(null);
   }
 
-  @Test(expected = IllegalArgumentException.class)
-  public void getPlayerHandColorNotRedOrBlue() {
-    modelStarted3By3.getPlayerHand(Color.ORANGE);
-  }
-
   @Test
   public void mutatingGetPlayerHandResultNoEffectOnGame() {
-    modelStarted3By3.getPlayerHand(Color.RED).addAll(modelStarted3By3.getPlayerHand(Color.BLUE));
-    Assert.assertEquals(2, modelStarted3By3.getPlayerHand(Color.RED).size());
+    modelStarted3By3.getPlayerHand(PlayerColor.RED).addAll(
+            modelStarted3By3.getPlayerHand(PlayerColor.BLUE));
+    Assert.assertEquals(2, modelStarted3By3.getPlayerHand(PlayerColor.RED).size());
   }
 
   @Test
@@ -310,15 +257,15 @@ public class ModelInterfaceTests {
 
   @Test(expected = IllegalArgumentException.class)
   public void cardOwnerCardNotInGame() {
-    modelStarted3By3.cardOwner(gameStarted5By5.getPlayerHand(Color.RED).get(0));
+    modelStarted3By3.cardOwner(gameStarted5By5.getPlayerHand(PlayerColor.RED).get(0));
   }
 
   @Test
   public void cardOwner() {
     Assert.assertEquals(Color.RED,
-            modelStarted3By3.cardOwner(modelStarted3By3.getPlayerHand(Color.RED).get(1)));
+            modelStarted3By3.cardOwner(modelStarted3By3.getPlayerHand(PlayerColor.RED).get(1)));
     Assert.assertEquals(Color.BLUE,
-            modelStarted3By3.cardOwner(modelStarted3By3.getPlayerHand(Color.BLUE).get(0)));
+            modelStarted3By3.cardOwner(modelStarted3By3.getPlayerHand(PlayerColor.BLUE).get(0)));
     modelStarted3By3.playToGrid(0, 0, 1);
     Assert.assertEquals(Color.RED,
             modelStarted3By3.cardOwner(modelStarted3By3.getCardAt(0, 1)));
