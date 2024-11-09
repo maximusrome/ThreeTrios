@@ -34,7 +34,7 @@ public class ClassicModelImplementationTests {
   public void readGridConfig() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     Assert.assertFalse(grid.isGridFull());
     Assert.assertEquals(3, grid.getRowCount());
     Assert.assertEquals(3, grid.getColCount());
@@ -83,7 +83,7 @@ public class ClassicModelImplementationTests {
   public void testGameGridRowAndColumnCount() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     Assert.assertEquals(3, grid.getRowCount());
     Assert.assertEquals(3, grid.getColCount());
   }
@@ -92,7 +92,7 @@ public class ClassicModelImplementationTests {
   public void testIsCellHole() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     Assert.assertTrue(grid.isCellHole(0, 0));
     Assert.assertFalse(grid.isCellHole(0, 1));
   }
@@ -101,7 +101,7 @@ public class ClassicModelImplementationTests {
   public void testCountOccupiableCells() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     Assert.assertEquals(3, grid.countOccupiableCells());
   }
 
@@ -109,7 +109,7 @@ public class ClassicModelImplementationTests {
   public void testSetCellAddsCard() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     GameCard card = new GameCard("Dragon", CardValue.FOUR,
             CardValue.THREE, CardValue.TWO, CardValue.ONE);
     grid.setCell(card, 0, 1);
@@ -120,7 +120,7 @@ public class ClassicModelImplementationTests {
   public void testSetCellInHoleThrowsException() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     GameCard card = new GameCard("Dragon", CardValue.FOUR,
             CardValue.THREE, CardValue.TWO, CardValue.ONE);
     grid.setCell(card, 0, 0);
@@ -130,7 +130,7 @@ public class ClassicModelImplementationTests {
   public void testCopyGridCreatesSeparateInstance() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     GameGrid copiedGrid = grid.copyGrid();
     Assert.assertNotSame(grid, copiedGrid);
     Assert.assertEquals(grid.getRowCount(), copiedGrid.getRowCount());

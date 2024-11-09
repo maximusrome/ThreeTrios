@@ -3,6 +3,7 @@ package view;
 import java.awt.Color;
 import java.io.IOException;
 
+import model.PlayerColor;
 import model.ThreeTriosModel;
 
 /**
@@ -62,7 +63,7 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
     String gameState = "";
     // Display current player
     String playerColor;
-    if (model.getCurrentPlayer() == Color.RED) {
+    if (model.getCurrentPlayer() == PlayerColor.RED) {
       playerColor = "RED";
     } else {
       playerColor = "BLUE";
@@ -73,7 +74,7 @@ public class ClassicThreeTriosTextView implements ThreeTriosView {
       String rowRepresentation = "";
       for (int col = 0; col < model.getNumGridCols(); col++) {
         if (model.getCardAt(row, col) != null) {
-          if (model.cardOwner(model.getCardAt(row, col)) == Color.RED) {
+          if (model.cardOwner(model.getCardAt(row, col)) == PlayerColor.RED) {
             rowRepresentation += "R";
           } else {
             rowRepresentation += "B";

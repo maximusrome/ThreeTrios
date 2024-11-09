@@ -19,7 +19,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   private Player player2;
   private Player currentPlayer;
   private boolean gameOver;
-  private Random rand;
 
   /**
    * Constructor for ClassicThreeTriosModel that takes in a representation of the grid,
@@ -32,6 +31,21 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
    *    is less than the number of occupiable cells in the grid + 1
    */
   public ClassicThreeTriosModel(CellType[][] gridCells, List<GameCard> cards) {
+    this(gridCells, cards, null);
+  }
+
+  /**
+   * Constructor for ClassicThreeTriosModel that takes in a representation of the grid,
+   * a list of cards, and a random object to initiate the game.
+   * This constructor allows control over random events in the game, useful for testing.
+   * @param gridCells a 2-d array of cell types that will be used to construct the grid
+   * @param cards the list of cards used to populate the players' hands
+   * @param rand the Random instance to be used for random events in the game
+   * @throws IllegalArgumentException if the given grid or cards is null
+   * @throws IllegalArgumentException if the number of cards in the given list
+   *    is less than the number of occupiable cells in the grid + 1
+   */
+  public ClassicThreeTriosModel(CellType[][] gridCells, List<GameCard> cards, Random rand) {
 
     // Read the grid configuration and card database
     grid = new GameGrid(gridCells);
@@ -59,21 +73,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     player2.setHand(p2Hand);
     currentPlayer = player1;
     this.gameOver = false;
-    this.rand = null;
-  }
-
-  /**
-   * Constructor for ClassicThreeTriosModel that takes in a representation of the grid,
-   * a list of cards, and a random object to initiate the game.
-   * This constructor allows control over random events in the game, useful for testing.
-   *
-   * @param gridCells a 2-d array of cell types that will be used to construct the grid
-   * @param cards the list of cards used to populate the players' hands
-   * @param rand the Random instance to be used for random events in the game
-   */
-  public ClassicThreeTriosModel(CellType[][] gridCells, List<GameCard> cards, Random rand) {
-    this(gridCells, cards);
-    this.rand = rand;
   }
 
   /*

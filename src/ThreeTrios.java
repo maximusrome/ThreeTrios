@@ -1,18 +1,18 @@
 import java.io.File;
 
 import model.ClassicThreeTriosModel;
+import model.ConfigReader;
 import view.ClassicThreeTriosGUI;
 
 public class ThreeTrios {
   public static void main(String[] args) {
-    ClassicThreeTriosModel model = new ClassicThreeTriosModel();
-    // Optionally start the game with a configuration
-
     File gridConfig5By5 = new File("docs" + File.separator +
             "grid-five-by-five");
     File cardDatabase18Cards = new File("docs" + File.separator +
             "card-database-eighteen-cards");
-    model.startGame(gridConfig5By5, cardDatabase18Cards);
+    ClassicThreeTriosModel model = new ClassicThreeTriosModel(
+            ConfigReader.readGridConfig(gridConfig5By5),
+            ConfigReader.readCardDatabase(cardDatabase18Cards));
     ClassicThreeTriosGUI gui = new ClassicThreeTriosGUI(model);
     gui.setVisible(true);
   }

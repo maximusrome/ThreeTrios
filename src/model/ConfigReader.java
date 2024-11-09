@@ -10,9 +10,10 @@ import java.util.Scanner;
 /**
  * Behaviors for reading grid config and card database files.
  */
-class ConfigReader {
+public class ConfigReader {
 
-  // Scans through the given file and produces a GameGrid according to the options specified.
+  // Scans through the given file and produces a 2d array of cell-types
+  // according to the options specified.
   // Throws an IllegalArgumentException if the file is not formatted properly or if the file
   // could not be found. The file should follow this format:
   // ROWS COLS
@@ -20,7 +21,7 @@ class ConfigReader {
   // ROW_1
   // ROW_2
   // ...
-  static GameGrid readGridConfig(File gridConfig) {
+  public static CellType[][] readGridConfig(File gridConfig) {
     try (Scanner scanner = new Scanner(gridConfig)) {
       // Get number of rows and columns from the file
       int rows = tryNextInt(scanner);
@@ -52,7 +53,7 @@ class ConfigReader {
         }
       }
 
-      return new GameGrid(types);
+      return types;
     } catch (FileNotFoundException e) {
       throw new IllegalArgumentException("File could not be found");
     } catch (NumberFormatException e) {
@@ -67,7 +68,7 @@ class ConfigReader {
   // CARD_NAME NORTH SOUTH EAST WEST
   // CARD_NAME NORTH SOUTH EAST WEST
   // ...
-  static List<GameCard> readCardDatabase(File cardDatabase) {
+  public static List<GameCard> readCardDatabase(File cardDatabase) {
     List<GameCard> cards = new ArrayList<GameCard>();
     try (Scanner scanner = new Scanner(cardDatabase)) {
       cards.add(makeCard(scanner, cards));

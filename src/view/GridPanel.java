@@ -4,6 +4,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+
+import model.PlayerColor;
 import model.ReadOnlyThreeTriosModel;
 import model.GameCard;
 
@@ -61,7 +63,7 @@ public class GridPanel extends JPanel {
         // Draw card if there is one
         GameCard card = model.getCardAt(row, col);
         if (card != null) {
-          Color ownerColor = model.cardOwner(card) == Color.RED ? Color.PINK : Color.CYAN;
+          Color ownerColor = model.cardOwner(card) == PlayerColor.RED ? Color.PINK : Color.CYAN;
           CardPanel cardPanel = new CardPanel(card, ownerColor);
           cardPanel.setBounds(x + 5, y + 5, cellWidth - 10, cellHeight - 10);
 
