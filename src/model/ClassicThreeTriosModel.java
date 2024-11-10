@@ -13,9 +13,11 @@ import java.util.Random;
  */
 public class ClassicThreeTriosModel implements ThreeTriosModel {
   private GameGrid grid;
-  private Player player1;
-  private Player player2;
-  private Player currentPlayer;
+  private List<GameCard> player1Hand;
+  private List<GameCard> player2Hand;
+  private List<GameCard> player1CardsOnGrid;
+  private List<GameCard> player2CardsOnGrid;
+  private PlayerColor currentPlayer;
   private boolean gameOver;
 
   /**
@@ -81,11 +83,11 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     List<GameCard> p1Hand = new ArrayList<>(deck.subList(0, handSize));
     List<GameCard> p2Hand = new ArrayList<>(deck.subList(handSize, requiredCards));
 
-    this.player1 = new HumanPlayer();
-    player1.setHand(p1Hand);
-    this.player2 = new HumanPlayer();
-    player2.setHand(p2Hand);
-    currentPlayer = player1;
+    player1Hand = p1Hand;
+    player2Hand = p2Hand;
+    player1CardsOnGrid = new ArrayList<GameCard>();
+    player2CardsOnGrid = new ArrayList<GameCard>();
+    currentPlayer = PlayerColor.RED;
     this.gameOver = false;
   }
 
@@ -124,8 +126,13 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     // Remove card from player hand and add it to the grid.
     // Ensures that the player object recognizes this
     GameCard chosenCard;
-    chosenCard = currentPlayer.removeCardFromHand(cardIdxInHand);
-    currentPlayer.getCardsOnGrid().add(chosenCard);
+    try {
+      chosenCard = removeCardFromCurrentPlayerHand(cardIdxInHand);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("The given cardIdxInHand must map to a card in the " +
+              "current player's hand");
+    }
+    addToCurrentPlayerCardsOnGrid(chosenCard);
 
     // Place the card on the grid
     try {
@@ -145,10 +152,34 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
 
     // Switch player turn
-    if (currentPlayer == player1) {
-      currentPlayer = player2;
+    if (currentPlayer == PlayerColor.RED) {
+      currentPlayer = PlayerColor.BLUE;
     } else {
-      currentPlayer = player1;
+      currentPlayer = PlayerColor.RED;
+    }
+  }
+
+  private GameCard removeCardFromCurrentPlayerHand(int cardIdxInHand) {
+    if (currentPlayer == PlayerColor.RED) {
+      try {
+        return player1Hand.remove(cardIdxInHand);
+      } catch (IndexOutOfBoundsException e) {
+        throw new IllegalArgumentException();
+      }
+    } else {
+      try {
+        return player2Hand.remove(cardIdxInHand);
+      } catch (IndexOutOfBoundsException e) {
+        throw new IllegalArgumentException();
+      }
+    }
+  }
+
+  private void addToCurrentPlayerCardsOnGrid(GameCard card) {
+    if (currentPlayer == PlayerColor.RED) {
+      player1CardsOnGrid.add(card);
+    } else {
+      player2CardsOnGrid.add(card);
     }
   }
 
@@ -163,8 +194,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
       throw new IllegalStateException("Game has not ended");
     }
 
-    int p1Score = player1.getHand().size() + player1.getCardsOnGrid().size();
-    int p2Score = player2.getHand().size() + player2.getCardsOnGrid().size();
+    int p1Score = player1Hand.size() + player1CardsOnGrid.size();
+    int p2Score = player2Hand.size() + player2CardsOnGrid.size();
 
     if (p1Score > p2Score) {
       return PlayerColor.RED;
@@ -180,11 +211,15 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     if (color == null) {
       throw new IllegalArgumentException("Color cannot be null");
     }
+    List<GameCard> copy = new ArrayList<GameCard>();
+    List<GameCard> requestedPlayerHand;
     if (color == PlayerColor.RED) {
-      return player1.getHand();
+      requestedPlayerHand = player1Hand;
     } else {
-      return player2.getHand();
+      requestedPlayerHand = player2Hand;
     }
+    copy.addAll(requestedPlayerHand);
+    return copy;
   }
 
   // Handles the battle phase and combo step
@@ -209,21 +244,37 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
         // Check for opponent's card and perform battle
         if (adjacentCard != null
-                && (!currentPlayer.getHand().contains(adjacentCard)
-                        && !currentPlayer.getCardsOnGrid().contains(adjacentCard))) {
+                && (!getCurrentPlayerHand().contains(adjacentCard)
+                        && !getCurrentPlayerCardsOnGrid().contains(adjacentCard))) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
           if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
-            if (currentPlayer == player1) {
-              player1.getCardsOnGrid().add(player2.getCardsOnGrid().remove(
-                      player2.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
+            if (currentPlayer == PlayerColor.RED) {
+              player1CardsOnGrid.add(player2CardsOnGrid.remove(player2CardsOnGrid.indexOf(
+                      grid.getCard(newRow, newCol))));
             } else {
-              player2.getCardsOnGrid().add(player1.getCardsOnGrid().remove(
-                      player1.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
+              player2CardsOnGrid.add(player1CardsOnGrid.remove(player1CardsOnGrid.indexOf(
+                      grid.getCard(newRow, newCol))));
             }
             handleCombo(grid, newRow, newCol);  // Trigger combo step
           }
         }
       }
+    }
+  }
+
+  private List<GameCard> getCurrentPlayerHand() {
+    if (currentPlayer == PlayerColor.RED) {
+      return player1Hand;
+    } else {
+      return player2Hand;
+    }
+  }
+
+  private List<GameCard> getCurrentPlayerCardsOnGrid() {
+    if (currentPlayer == PlayerColor.RED) {
+      return player1CardsOnGrid;
+    } else {
+      return player2CardsOnGrid;
     }
   }
 
@@ -264,11 +315,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
   @Override
   public PlayerColor getCurrentPlayer() {
-    if (currentPlayer == player1) {
-      return PlayerColor.RED;
-    } else {
-      return PlayerColor.BLUE;
-    }
+    return currentPlayer;
   }
 
   @Override
@@ -276,9 +323,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     if (card == null) {
       throw new IllegalArgumentException("Given card is null");
     }
-    if (player1.getHand().contains(card) || player1.getCardsOnGrid().contains(card)) {
+    if (player1Hand.contains(card) || player1CardsOnGrid.contains(card)) {
       return PlayerColor.RED;
-    } else if (player2.getHand().contains(card) || player2.getCardsOnGrid().contains(card)) {
+    } else if (player2Hand.contains(card) || player2CardsOnGrid.contains(card)) {
       return PlayerColor.BLUE;
     } else {
       throw new IllegalArgumentException("Given card is not in the game");
