@@ -30,7 +30,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
    * @throws IllegalArgumentException if the number of cards in the given list
    *    is less than the number of occupiable cells in the grid + 1
    */
-  public ClassicThreeTriosModel(CellType[][] gridCells, List<GameCard> cards) {
+  public ClassicThreeTriosModel(CellType[][] gridCells, List<String> cards) {
     this(gridCells, cards, null);
   }
 
@@ -45,7 +45,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
    * @throws IllegalArgumentException if the number of cards in the given list
    *    is less than the number of occupiable cells in the grid + 1
    */
-  public ClassicThreeTriosModel(CellType[][] gridCells, List<GameCard> cards, Random rand) {
+  public ClassicThreeTriosModel(CellType[][] gridCells, List<String> cards, Random rand) {
 
     // Read the grid configuration and card database
     grid = new GameGrid(gridCells);
@@ -58,58 +58,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
 
     // Shuffle and populate player hands
-    if (rand == null) {
-      Collections.shuffle(cards);
-    } else {
-      Collections.shuffle(cards, rand);
-    }
-    int handSize = requiredCards / 2;
-    List<GameCard> p1Hand = new ArrayList<>(cards.subList(0, handSize));
-    List<GameCard> p2Hand = new ArrayList<>(cards.subList(handSize, requiredCards));
-
-    this.player1 = new HumanPlayer();
-    player1.setHand(p1Hand);
-    this.player2 = new HumanPlayer();
-    player2.setHand(p2Hand);
-    currentPlayer = player1;
-    this.gameOver = false;
-  }
-
-  /*
-  @Override
-  public void startGame(File gridConfig, File cardDatabase) {
-    if (gridConfig == null || cardDatabase == null) {
-      throw new IllegalArgumentException("Config files cannot be null");
-    }
-    if (gameStarted) {
-      throw new IllegalStateException("Game already started");
-    }
-    if (gameOver) {
-      throw new IllegalStateException("Game has ended");
-    }
-
-    // Read the grid configuration and card database
-    GameGrid gameGrid;
-    List<GameCard> deck;
-    try {
-      gameGrid = ConfigReader.readGridConfig(gridConfig);
-      deck = ConfigReader.readCardDatabase(cardDatabase);
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("Error in configuration file: " + e.getMessage());
-    }
-    this.grid = gameGrid;
-
-    // Ensure enough cards to fill the grid and players' hands
-    int cardCells = grid.countOccupiableCells();
-    if (cardCells % 2 == 0) {
-      throw new IllegalArgumentException("Number of cells in grid must be odd.");
-    }
-    int requiredCards = cardCells + 1;
-    if (deck.size() < requiredCards) {
-      throw new IllegalArgumentException("Not enough cards to fill the grid and players' hands.");
-    }
-
-    // Shuffle and populate player hands
+    List<GameCard> deck = buildDeck(cards);
     if (rand == null) {
       Collections.shuffle(deck);
     } else {
@@ -124,8 +73,22 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     this.player2 = new HumanPlayer();
     player2.setHand(p2Hand);
     currentPlayer = player1;
-    this.gameStarted = true;
-  } */
+    this.gameOver = false;
+  }
+
+  private List<GameCard> buildDeck(List<String> cards) {
+    List<GameCard> deck = new ArrayList<GameCard>();
+    for (String card : cards) {
+      String[] cardFields = card.split(" ");
+      String cardName = cardFields[0];
+      CardValue north = CardValue.getByAbbrev(cardFields[1]);
+      CardValue south = CardValue.getByAbbrev(cardFields[2]);
+      CardValue east = CardValue.getByAbbrev(cardFields[3]);
+      CardValue west = CardValue.getByAbbrev(cardFields[4]);
+      deck.add(new GameCard(cardName, north, south, east, west));
+    }
+    return deck;
+  }
 
   @Override
   public void playToGrid(int cardIdxInHand, int row, int col) {

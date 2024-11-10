@@ -9,7 +9,7 @@ import model.CardValue;
 import model.ClassicThreeTriosModel;
 import model.PlayerColor;
 import model.ThreeTriosModel;
-import model.ConfigReader;
+import controller.ConfigReader;
 
 /**
  * Tests for behaviors of the ThreeTriosModel interface.

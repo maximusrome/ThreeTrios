@@ -1,7 +1,7 @@
 import java.io.File;
 
 import model.ClassicThreeTriosModel;
-import model.ConfigReader;
+import controller.ConfigReader;
 import view.ClassicThreeTriosGUI;
 
 public class ThreeTrios {

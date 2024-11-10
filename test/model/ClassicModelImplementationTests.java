@@ -6,6 +6,8 @@ import org.junit.Test;
 import java.io.File;
 import java.util.List;
 
+import controller.ConfigReader;
+
 /**
  * Tests for implementation specific behaviors of ClassicThreeTriosModel.
  */
@@ -60,14 +62,14 @@ public class ClassicModelImplementationTests {
   public void readCardDatabase() {
     File cardDatabase7Cards = new File("docs" + File.separator +
             "card-database-seven-cards");
-    List<GameCard> cards = ConfigReader.readCardDatabase(cardDatabase7Cards);
-    Assert.assertEquals("CorruptKing", cards.get(0).cardName);
-    Assert.assertEquals("AngryDragon", cards.get(1).cardName);
-    Assert.assertEquals("WindBird", cards.get(2).cardName);
-    Assert.assertEquals("HeroKnight", cards.get(3).cardName);
-    Assert.assertEquals("WorldDragon", cards.get(4).cardName);
-    Assert.assertEquals("SkyWhale", cards.get(5).cardName);
-    Assert.assertEquals("PaperPenguin", cards.get(6).cardName);
+    List<String> cards = ConfigReader.readCardDatabase(cardDatabase7Cards);
+    Assert.assertEquals("CorruptKing", cards.get(0).split(" ")[0]);
+    Assert.assertEquals("AngryDragon", cards.get(1).split(" ")[0]);
+    Assert.assertEquals("WindBird", cards.get(2).split(" ")[0]);
+    Assert.assertEquals("HeroKnight", cards.get(3).split(" ")[0]);
+    Assert.assertEquals("WorldDragon", cards.get(4).split(" ")[0]);
+    Assert.assertEquals("SkyWhale", cards.get(5).split(" ")[0]);
+    Assert.assertEquals("PaperPenguin", cards.get(6).split(" ")[0]);
   }
 
   @Test(expected = IllegalArgumentException.class)
@@ -75,6 +77,13 @@ public class ClassicModelImplementationTests {
     File badFormat = new File("docs" + File.separator +
             "bad-format");
     ConfigReader.readCardDatabase(badFormat);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void readCardDatabaseNonUniqueNames() {
+    File nonUniqueNames = new File("docs" + File.separator +
+            "card-db-non-unique-names");
+    ConfigReader.readCardDatabase(nonUniqueNames);
   }
 
   // GameGrid Tests

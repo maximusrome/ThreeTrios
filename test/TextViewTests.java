@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.Random;
 
 import model.ClassicThreeTriosModel;
-import model.ConfigReader;
+import controller.ConfigReader;
 import model.ThreeTriosModel;
 import view.ClassicThreeTriosTextView;
 import view.ThreeTriosView;
