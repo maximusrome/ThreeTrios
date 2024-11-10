@@ -1,7 +1,5 @@
 package model;
 
-import java.awt.Color;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -11,7 +9,7 @@ import java.util.Random;
  * A model representing the game of Three Trios. This model manages the game state,
  * player actions, the game grid, and the core logic for the placing and battle phases.
  *
- * <p>INVARIANT: Each card name within the game must be unique.</p>
+ * <p>INVARIANT: Each card name within the game is unique.</p>
  */
 public class ClassicThreeTriosModel implements ThreeTriosModel {
   private GameGrid grid;
@@ -25,8 +23,13 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
    * and a list of cards to initiate the game.
    * This is suitable for games where card dealing does not require predictable shuffling.
    * @param gridCells a 2-d array of cell types that will be used to construct the grid
-   * @param cards the list of cards used to populate the players' hands
+   * @param cards the list of cards used to populate the players' hands:
+   *              Each String in the list must follow the following format:<br>
+   *              CARD_NAME NORTH SOUTH EAST WEST<br>
+   *              With CARD_NAME being a unique String, and NORTH, SOUTH, EAST, and WEST,
+   *              being any integer 1-9 inclusive, or the letter "A"
    * @throws IllegalArgumentException if the given grid or cards is null
+   * @throws IllegalArgumentException if the given list of cards is not formatted properly
    * @throws IllegalArgumentException if the number of cards in the given list
    *    is less than the number of occupiable cells in the grid + 1
    */
@@ -39,9 +42,14 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
    * a list of cards, and a random object to initiate the game.
    * This constructor allows control over random events in the game, useful for testing.
    * @param gridCells a 2-d array of cell types that will be used to construct the grid
-   * @param cards the list of cards used to populate the players' hands
+   * @param cards the list of cards used to populate the players' hands:
+   *    *         Each String in the list must follow the following format:<br>
+   *    *         CARD_NAME NORTH SOUTH EAST WEST<br>
+   *    *         With CARD_NAME being a unique String, and NORTH, SOUTH, EAST, and WEST,
+   *    *         being any integer 1-9 inclusive, or the letter "A"
    * @param rand the Random instance to be used for random events in the game
    * @throws IllegalArgumentException if the given grid or cards is null
+   * @throws IllegalArgumentException if the given list of cards is not formatted properly
    * @throws IllegalArgumentException if the number of cards in the given list
    *    is less than the number of occupiable cells in the grid + 1
    */
@@ -58,7 +66,12 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
 
     // Shuffle and populate player hands
-    List<GameCard> deck = buildDeck(cards);
+    List<GameCard> deck;
+    try {
+      deck = buildDeck(cards);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Card Strings are not properly formatted");
+    }
     if (rand == null) {
       Collections.shuffle(deck);
     } else {
@@ -76,15 +89,27 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     this.gameOver = false;
   }
 
-  private List<GameCard> buildDeck(List<String> cards) {
+  // Constructs a deck of cards by parsing Strings in the given list of Strings
+  private List<GameCard> buildDeck(List<String> cards) throws IllegalArgumentException {
     List<GameCard> deck = new ArrayList<GameCard>();
     for (String card : cards) {
       String[] cardFields = card.split(" ");
+      if (cardFields.length < 5) {
+        throw new IllegalArgumentException("Card Strings are not properly formatted");
+      }
       String cardName = cardFields[0];
-      CardValue north = CardValue.getByAbbrev(cardFields[1]);
-      CardValue south = CardValue.getByAbbrev(cardFields[2]);
-      CardValue east = CardValue.getByAbbrev(cardFields[3]);
-      CardValue west = CardValue.getByAbbrev(cardFields[4]);
+      CardValue north;
+      CardValue south;
+      CardValue east;
+      CardValue west;
+      try {
+        north = CardValue.getByAbbrev(cardFields[1]);
+        south = CardValue.getByAbbrev(cardFields[2]);
+        east = CardValue.getByAbbrev(cardFields[3]);
+        west = CardValue.getByAbbrev(cardFields[4]);
+      } catch (IllegalArgumentException e) {
+        throw new IllegalArgumentException("Card Strings are not properly formatted");
+      }
       deck.add(new GameCard(cardName, north, south, east, west));
     }
     return deck;
