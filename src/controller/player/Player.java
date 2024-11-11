@@ -2,6 +2,7 @@ package controller.player;
 
 import model.PlayerColor;
 import model.ThreeTriosModel;
+import strategy.Posn;
 
 /**
  * Represents a player in the game of Three Trios.
@@ -12,9 +13,8 @@ public interface Player {
   /**
    * Determines the row and column for the player to play
    * @param model the model of the game
-   * @return an int array with a size of 2 where the first element in the array
-   * is the row and the second is the column
+   * @return a Posn with fields for row and column
    */
-  int[] play(ThreeTriosModel model);
+  Posn play(ThreeTriosModel model);
   PlayerColor getPlayerColor();
 }

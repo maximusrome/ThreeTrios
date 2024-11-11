@@ -28,13 +28,10 @@ public class PromptUser implements RowColStrategy {
   // TODO: Ensure that exceptions are caught if the input does not work and that
   //        continually seeks out input if input is invalid
   @Override
-  public int[] chooseRowCol(ThreeTriosModel model) {
-    int[] rowCol = new int[2];
+  public Posn choosePosn(ThreeTriosModel model) {
     System.out.println("Enter a row and column:");
     int row = input.nextInt();
     int col = input.nextInt();
-    rowCol[0] = row;
-    rowCol[1] = col;
-    return rowCol;
+    return new Posn(row, col);
   }
 }

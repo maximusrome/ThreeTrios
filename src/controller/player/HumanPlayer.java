@@ -1,9 +1,8 @@
 package controller.player;
 
-import java.util.Scanner;
-
 import model.PlayerColor;
 import model.ThreeTriosModel;
+import strategy.Posn;
 import strategy.PromptUser;
 import strategy.RowColStrategy;
 
@@ -25,8 +24,8 @@ public class HumanPlayer implements Player {
   }
 
   @Override
-  public int[] play(ThreeTriosModel model) {
-    return strategy.chooseRowCol(model);
+  public Posn play(ThreeTriosModel model) {
+    return strategy.choosePosn(model);
   }
 
   @Override
