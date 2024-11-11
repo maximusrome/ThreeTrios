@@ -7,18 +7,18 @@ import model.GameCard;
 public class CardPanel extends JPanel {
   private final GameCard card;
   private final Color ownerColor;
+  private boolean selected = false; // Flag to indicate if this card is selected
 
   public CardPanel(GameCard card, Color ownerColor) {
     this.card = card;
     this.ownerColor = ownerColor;
-    setPreferredSize(new Dimension(60, 60)); // Adjust as needed for grid size
+    setPreferredSize(new Dimension(40, 90)); // Adjust as needed for grid size
   }
 
-  // Ensures that each card maintains a square aspect ratio on resizing
-  @Override
-  public Dimension getPreferredSize() {
-    int size = Math.min(getWidth(), getHeight());
-    return new Dimension(size, size);
+  // Method to set selection state and repaint the card
+  public void setSelected(boolean selected) {
+    this.selected = selected;
+    repaint();
   }
 
   @Override
@@ -30,7 +30,7 @@ public class CardPanel extends JPanel {
     g2d.fillRect(0, 0, getWidth(), getHeight()); // Draw card background
 
     g2d.setColor(Color.BLACK);
-    g2d.setFont(new Font("Arial", Font.BOLD, 20));
+    g2d.setFont(new Font("Arial", Font.BOLD, 18));
 
     // Center coordinates for diamond layout
     int centerX = getWidth() / 2;
@@ -41,5 +41,18 @@ public class CardPanel extends JPanel {
     g2d.drawString(card.south.getAbbrev(), centerX, centerY + 20); // South
     g2d.drawString(card.west.getAbbrev(), centerX - 20, centerY + 5); // West
     g2d.drawString(card.east.getAbbrev(), centerX + 20, centerY + 5); // East
+
+    // Draw a black border around the card, similar to grid cell borders
+    g2d.setColor(Color.BLACK);
+    g2d.setStroke(new BasicStroke(1)); // Thin black border
+    g2d.drawLine(0, getHeight() - 1, getWidth(), getHeight() - 1); // Bottom line
+
+
+    // If selected, draw a thicker black border inside the card border
+    if (selected) {
+      g2d.setColor(Color.BLACK);
+      g2d.setStroke(new BasicStroke(3)); // Thicker black border
+      g2d.drawRect(1, 1, getWidth() - 3, getHeight() - 3); // Draw inner black border
+    }
   }
 }

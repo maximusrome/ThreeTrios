@@ -5,26 +5,28 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+import model.GameCard;
 import model.PlayerColor;
 import model.ReadOnlyThreeTriosModel;
-import model.GameCard;
 
 public class GridPanel extends JPanel {
   private final ReadOnlyThreeTriosModel model;
-  private int selectedRow = -1;
-  private int selectedCol = -1;
+  private final ClassicThreeTriosGUI gui;
 
-  public GridPanel(ReadOnlyThreeTriosModel model) {
+  public GridPanel(ReadOnlyThreeTriosModel model, ClassicThreeTriosGUI gui) {
     this.model = model;
-    setBackground(Color.GRAY);
+    this.gui = gui;
+    setBackground(Color.LIGHT_GRAY);
     addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
         int cellWidth = getWidth() / model.getNumGridCols();
         int cellHeight = getHeight() / model.getNumGridRows();
-        selectedRow = e.getY() / cellHeight;
-        selectedCol = e.getX() / cellWidth;
-        System.out.println("Selected cell: (" + selectedRow + ", " + selectedCol + ")");
+        int row = e.getY() / cellHeight;
+        int col = e.getX() / cellWidth;
+        System.out.println("Selected cell: (" + row + ", " + col + ")");
+
+        gui.playSelectedCardOnGrid(row, col); // Attempt to play card on the grid
         repaint();
       }
     });
@@ -48,37 +50,25 @@ public class GridPanel extends JPanel {
         int x = col * cellWidth;
         int y = row * cellHeight;
 
-        // Draw cell background
         if (model.isHole(row, col)) {
-          g.setColor(Color.LIGHT_GRAY);  // Hole color
+          g.setColor(Color.LIGHT_GRAY);
         } else {
-          g.setColor(Color.YELLOW);
+          g.setColor(new Color(213,199,0,255));
         }
         g.fillRect(x, y, cellWidth, cellHeight);
 
-        // Draw cell border
         g.setColor(Color.BLACK);
         g.drawRect(x, y, cellWidth, cellHeight);
 
-        // Draw card if there is one
         GameCard card = model.getCardAt(row, col);
         if (card != null) {
-          Color ownerColor = model.cardOwner(card) == PlayerColor.RED ? Color.PINK : Color.CYAN;
+          Color ownerColor = model.cardOwner(card) == PlayerColor.RED ? new Color(255,170,173,255) : new Color(72,172,255,255);
           CardPanel cardPanel = new CardPanel(card, ownerColor);
-          cardPanel.setBounds(x + 5, y + 5, cellWidth - 10, cellHeight - 10);
+          cardPanel.setBounds(x, y, cellWidth, cellHeight);
 
-          // Add the card panel to GridPanel's graphics
-          cardPanel.paint(g.create(x + 5, y + 5, cellWidth - 10, cellHeight - 10));
+          cardPanel.paint(g.create(x, y, cellWidth, cellHeight));
         }
       }
     }
-
-    // Highlight selected cell
-    if (selectedRow >= 0 && selectedCol >= 0) {
-      g.setColor(Color.YELLOW);
-      g.drawRect(selectedCol * cellWidth, selectedRow * cellHeight, cellWidth, cellHeight);
-      g.drawRect(selectedCol * cellWidth + 1, selectedRow * cellHeight + 1, cellWidth - 2, cellHeight - 2);
-    }
   }
 }
-
