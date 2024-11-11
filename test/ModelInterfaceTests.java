@@ -3,6 +3,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Random;
 
 import model.CardValue;
@@ -10,6 +11,8 @@ import model.ClassicThreeTriosModel;
 import model.PlayerColor;
 import model.ThreeTriosModel;
 import controller.ConfigReader;
+import view.ClassicThreeTriosTextView;
+import view.ThreeTriosView;
 
 /**
  * Tests for behaviors of the ThreeTriosModel interface.
@@ -256,6 +259,51 @@ public class ModelInterfaceTests {
     Assert.assertFalse(model3By3.isHole(0, 1));
     Assert.assertFalse(model3By3.isHole(1, 1));
     Assert.assertFalse(model3By3.isHole(2, 1));
+  }
+
+  @Test
+  public void howManyFlipsNoFlips() {
+    model3By3.playToGrid(0, 1, 1);
+    Assert.assertEquals(0, model3By3.howManyFlips(1, 0, 1));
+  }
+
+  @Test
+  public void howManyFlipsGreaterThanZero() {
+    model3By3.playToGrid(1, 1, 1);
+    Assert.assertEquals(1, model3By3.howManyFlips(0, 2, 1));
+  }
+
+  @Test
+  public void howManyFlipsDoesNotMutateState() {
+    model3By3.playToGrid(1, 1, 1);
+    model3By3.howManyFlips(0, 2, 1);
+    Assert.assertNull(model3By3.getCardAt(2, 1));
+  }
+
+  @Test
+  public void isValidMove() {
+    Assert.assertTrue(model3By3.isValidMove(0, 1, 1));
+  }
+
+  @Test
+  public void notValidMoveHole() {
+    Assert.assertFalse(model3By3.isValidMove(0, 1, 2));
+  }
+
+  @Test
+  public void notValidMoveOutOfBounds() {
+    Assert.assertFalse(model3By3.isValidMove(0, 5, 1));
+  }
+
+  @Test
+  public void notValidMoveAlreadyOccupied() {
+    model3By3.playToGrid(0, 1, 1);
+    Assert.assertFalse(model3By3.isValidMove(0, 1, 1));
+  }
+
+  @Test
+  public void notValidMoveInvalidIdxForHand() {
+    Assert.assertFalse(model3By3.isValidMove(12, 1, 1));
   }
 
 }

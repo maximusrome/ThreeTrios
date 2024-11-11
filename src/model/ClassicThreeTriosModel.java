@@ -123,28 +123,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
       throw new IllegalStateException("Game is over");
     }
 
-    // Remove card from player hand and add it to the grid.
-    // Ensures that the player object recognizes this
-    GameCard chosenCard;
-    try {
-      chosenCard = removeCardFromCurrentPlayerHand(cardIdxInHand);
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("The given cardIdxInHand must map to a card in the " +
-              "current player's hand");
-    }
-    addToCurrentPlayerCardsOnGrid(chosenCard);
-
-    // Place the card on the grid
-    try {
-      grid.setCell(chosenCard, row, col);
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("Invalid cardIdx, row, or col");
-    } catch (IllegalStateException e) {
-      throw new IllegalStateException("Cannot play a card to a hole");
-    }
-
-    // Handle the battle phase
-    handleBattle(grid, chosenCard, row, col);
+    // play to grid and handle combo
+    playToGridHelp(grid, getCurrentPlayerHand(), getCurrentPlayerCardsOnGrid(),
+            getOpponentCardsOnGrid(), cardIdxInHand, row, col);
 
     // Check for game-over condition and update if necessary
     if (grid.isGridFull()) {
@@ -159,28 +140,76 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
   }
 
-  private GameCard removeCardFromCurrentPlayerHand(int cardIdxInHand) {
-    if (currentPlayer == PlayerColor.RED) {
-      try {
-        return player1Hand.remove(cardIdxInHand);
-      } catch (IndexOutOfBoundsException e) {
-        throw new IllegalArgumentException();
-      }
-    } else {
-      try {
-        return player2Hand.remove(cardIdxInHand);
-      } catch (IndexOutOfBoundsException e) {
-        throw new IllegalArgumentException();
-      }
+  private int playToGridHelp(GameGrid gridToPlay, List<GameCard> currentPlayerHand,
+                             List<GameCard> currentPlayerCardsOnGrid,
+                             List<GameCard> opponentCardsOnGrid,
+                             int CardIdxInHand, int row, int col) {
+    // Remove card from player hand and add it to the grid.
+    GameCard chosenCard;
+    try {
+      chosenCard = currentPlayerHand.remove(CardIdxInHand);
+    } catch (IndexOutOfBoundsException e) {
+      throw new IllegalArgumentException("The given cardIdxInHand must map to a card in the " +
+              "current player's hand");
     }
+    currentPlayerCardsOnGrid.add(chosenCard);
+
+    // Place the card on the grid
+    try {
+      gridToPlay.setCell(chosenCard, row, col);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Invalid cardIdx, row, or col");
+    } catch (IllegalStateException e) {
+      throw new IllegalStateException(
+              "Cannot play a card to a hole or a cell that is already occupied");
+    }
+
+    // Handle the battle phase
+    return handleBattle(gridToPlay, currentPlayerHand, currentPlayerCardsOnGrid, opponentCardsOnGrid,
+            chosenCard, row, col);
   }
 
-  private void addToCurrentPlayerCardsOnGrid(GameCard card) {
-    if (currentPlayer == PlayerColor.RED) {
-      player1CardsOnGrid.add(card);
-    } else {
-      player2CardsOnGrid.add(card);
+  // Handles the battle phase and combo step
+  private int handleBattle(GameGrid gridToBattle,
+                            List<GameCard> currentPlayerHand,
+                            List<GameCard> currentPlayerCardsOnGrid,
+                            List<GameCard> opponentCardsOnGrid,
+                            GameCard placedCard, int row, int col) {
+    int numFlips = 0;
+    int[][] directions = {
+            {-1, 0}, // North
+            {1, 0},  // South
+            {0, 1},  // West
+            {0, -1}  // East
+    };
+
+    CardValue[] placedCardValues = {placedCard.north, placedCard.south,
+            placedCard.west, placedCard.east};
+
+    for (int i = 0; i < directions.length; i++) {
+      int newRow = row + directions[i][0];
+      int newCol = col + directions[i][1];
+
+      if (newRow >= 0 && newRow < gridToBattle.getRowCount()
+              && newCol >= 0 && newCol < gridToBattle.getColCount()) {
+        GameCard adjacentCard = gridToBattle.getCard(newRow, newCol);
+
+        // Check for opponent's card and perform battle
+        if (adjacentCard != null
+                && (!currentPlayerHand.contains(adjacentCard)
+                && !currentPlayerCardsOnGrid.contains(adjacentCard))) {
+          CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
+          if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
+            currentPlayerCardsOnGrid.add(opponentCardsOnGrid.remove(opponentCardsOnGrid.indexOf(
+                    gridToBattle.getCard(newRow, newCol))));
+            numFlips++;
+            numFlips += handleBattle(gridToBattle, currentPlayerHand, currentPlayerCardsOnGrid,
+                    opponentCardsOnGrid, gridToBattle.getCard(newRow, newCol), newRow, newCol);
+          }
+        }
+      }
     }
+    return numFlips;
   }
 
   @Override
@@ -222,46 +251,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     return copy;
   }
 
-  // Handles the battle phase and combo step
-  private void handleBattle(GameGrid grid, GameCard placedCard, int row, int col) {
-    int[][] directions = {
-            {-1, 0}, // North
-            {1, 0},  // South
-            {0, 1},  // West
-            {0, -1}  // East
-    };
-
-    CardValue[] placedCardValues = {placedCard.north, placedCard.south,
-                                    placedCard.west, placedCard.east};
-
-    for (int i = 0; i < directions.length; i++) {
-      int newRow = row + directions[i][0];
-      int newCol = col + directions[i][1];
-
-      if (newRow >= 0 && newRow < grid.getRowCount()
-              && newCol >= 0 && newCol < grid.getColCount()) {
-        GameCard adjacentCard = grid.getCard(newRow, newCol);
-
-        // Check for opponent's card and perform battle
-        if (adjacentCard != null
-                && (!getCurrentPlayerHand().contains(adjacentCard)
-                        && !getCurrentPlayerCardsOnGrid().contains(adjacentCard))) {
-          CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
-          if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
-            if (currentPlayer == PlayerColor.RED) {
-              player1CardsOnGrid.add(player2CardsOnGrid.remove(player2CardsOnGrid.indexOf(
-                      grid.getCard(newRow, newCol))));
-            } else {
-              player2CardsOnGrid.add(player1CardsOnGrid.remove(player1CardsOnGrid.indexOf(
-                      grid.getCard(newRow, newCol))));
-            }
-            handleCombo(grid, newRow, newCol);  // Trigger combo step
-          }
-        }
-      }
-    }
-  }
-
   private List<GameCard> getCurrentPlayerHand() {
     if (currentPlayer == PlayerColor.RED) {
       return player1Hand;
@@ -276,12 +265,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     } else {
       return player2CardsOnGrid;
     }
-  }
-
-  // Recursive combo logic
-  private void handleCombo(GameGrid grid, int row, int col) {
-    GameCard comboCard = grid.getCard(row, col);
-    handleBattle(grid, comboCard, row, col);  // Recurse for combo step
   }
 
   private CardValue getOppositeDirectionValue(GameCard card, int directionIndex) {
@@ -345,18 +328,32 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
   @Override
   public int howManyFlips(int cardIdxInHand, int row, int col) {
-    // TODO: Implement this
-    // TODO: Create private playToGrid and handleBattle helpers that do the bulk of the
-    //        heavy-lifting and take in grids as a param however the public functions will
-    //        call the helpers with the models grid as an arg whereas when used for this function
-    //        with a copy of the grid, the helper can be called directly so as to not muatate the
-    //        current game grid.
-    // copy grid
-    // play card to a cell in the copy
-    // handle the battle using the copy
-    // calculate the number of player cards on grid after play compared to before
-    // return that number
-    return 0; // stub
+    GameGrid gridCopy = grid.copyGrid();
+    List<GameCard> currentPlayerHandCopy = getPlayerHand(currentPlayer);
+    List<GameCard> currentPlayerCardsOnGridCopy =
+            new ArrayList<GameCard>(getCurrentPlayerCardsOnGrid());
+    List<GameCard> opponentCardsOnGridCopy =
+            new ArrayList<GameCard>(getOpponentCardsOnGrid());
+    return playToGridHelp(gridCopy, currentPlayerHandCopy, currentPlayerCardsOnGridCopy,
+            opponentCardsOnGridCopy, cardIdxInHand, row, col);
+  }
+
+  private List<GameCard> getOpponentCardsOnGrid() {
+    if (currentPlayer == PlayerColor.RED) {
+      return player2CardsOnGrid;
+    } else {
+      return player1CardsOnGrid;
+    }
+  }
+
+  @Override
+  public boolean isValidMove(int cardIdxInHand, int row, int col) {
+    return cardIdxInHand >= 0
+            && cardIdxInHand < getCurrentPlayerHand().size()
+            && row >= 0 && row < getNumGridRows()
+            && col >= 0 && col < getNumGridCols()
+            && !grid.isCellHole(row, col)
+            && grid.getCard(row, col) == null;
   }
 
 }

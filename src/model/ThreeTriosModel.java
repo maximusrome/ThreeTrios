@@ -53,7 +53,7 @@ public interface ThreeTriosModel extends ReadOnlyThreeTriosModel {
    * @throws IllegalArgumentException if row is < 0 or >= to the number of rows in the game grid
    * @throws IllegalArgumentException if col is < 0 or >= to the number of columns in the game grid
    * @throws IllegalStateException if the cell referred to by row and col is already
-   *      occupied by a card
+   *      occupied by a card or is a hole
    */
   void playToGrid(int cardIdxInHand, int row, int col);
 

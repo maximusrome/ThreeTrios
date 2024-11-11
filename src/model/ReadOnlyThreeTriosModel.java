@@ -70,19 +70,34 @@ public interface ReadOnlyThreeTriosModel {
    * @param col the row of the column
    * @return true if the cell is a hole, false if not
    * @throws IllegalArgumentException if the given row and col do not correspond
-   *     to a cell in the grid
+   *    to a cell in the grid
    */
   boolean isHole(int row, int col);
 
   /**
    * Determines the number of cards that the current player can flip if they
-   * play the card at the given hand index to the grid cell at the given row and column
+   * play the card at the given hand index to the grid cell at the given row and column.
+   * Will return 0 if the card could not be played at the specified location for whatever reason.
    * @param cardIdxInHand the index of the card to theoretically be played
    * @param row the row of the cell to theoretically play to
    * @param col the column of the cell to theoretically play to
    * @return the number of cards the player can flip
+   * @throws IllegalArgumentException if cardIdxInHand < 0 or >= to the number of cards in hand
+   * @throws IllegalArgumentException if row is < 0 or >= to the number of rows in the game grid
+   * @throws IllegalArgumentException if col is < 0 or >= to the number of columns in the game grid
+   * @throws IllegalStateException if the cell referred to by row and col is already
+   *    occupied by a card or is a hole
    */
-  // TODO: Add possible exceptions!
   int howManyFlips(int cardIdxInHand, int row, int col);
+
+  /**
+   * Determines whether playing to grid with the card referred to by the given cardIdxInHand
+   * to the cell at the specified row and col is a valid move.
+   * @param cardIdxInHand the index of the card in hand to be checked
+   * @param row the row of the cell
+   * @param col the column of the cell
+   * @return true if the play is valid and false if not
+   */
+  boolean isValidMove(int cardIdxInHand, int row, int col);
 
 }
