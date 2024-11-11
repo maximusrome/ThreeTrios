@@ -18,6 +18,8 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+
+import model.PlayerColor;
 import model.ReadOnlyThreeTriosModel;
 
 public class ClassicThreeTriosGUI extends JFrame {
@@ -61,14 +63,14 @@ public class ClassicThreeTriosGUI extends JFrame {
 
   public void updateUI() {
     // Update the hands
-    player1Hand.setHand(model.getPlayerHand(Color.RED));
-    player2Hand.setHand(model.getPlayerHand(Color.BLUE));
+    player1Hand.setHand(model.getPlayerHand(PlayerColor.RED));
+    player2Hand.setHand(model.getPlayerHand(PlayerColor.BLUE));
 
     // Update the grid with current state
     gameGrid.updateGrid();
 
     // Update current player label
-    Color currentPlayerColor = model.getCurrentPlayer();
-    currentPlayerLabel.setText("Current Player: " + (currentPlayerColor == Color.RED ? "RED" : "BLUE"));
+    PlayerColor currentPlayerColor = model.getCurrentPlayer();
+    currentPlayerLabel.setText("Current Player: " + (currentPlayerColor == PlayerColor.RED ? "RED" : "BLUE"));
   }
 }

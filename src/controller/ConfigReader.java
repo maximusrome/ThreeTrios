@@ -1,4 +1,4 @@
-package model;
+package controller;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -7,20 +7,30 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
+import model.CellType;
+
 /**
  * Behaviors for reading grid config and card database files.
  */
-class ConfigReader {
+public class ConfigReader {
 
-  // Scans through the given file and produces a GameGrid according to the options specified.
-  // Throws an IllegalArgumentException if the file is not formatted properly or if the file
-  // could not be found. The file should follow this format:
-  // ROWS COLS
-  // ROW_0
-  // ROW_1
-  // ROW_2
-  // ...
-  static GameGrid readGridConfig(File gridConfig) {
+  /**
+   * Scans through the given file and produces a 2d array of cell-types
+   * according to the options specified.
+   * Throws an IllegalArgumentException if the file is not formatted properly or if the file
+   * could not be found. The file should follow this format:<br>
+   * ROWS COLS<br>
+   * ROW_0<br>
+   * ROW_1<br>
+   * ROW_2<br>
+   * ...<br>
+   * With both ROWS and COLS being integers >= 1, and each row being a string of consecutive 'X's
+   * and 'C's, with 'X's representing holes in the grid, and 'C's representing occupiable cells.
+   *
+   * @param gridConfig
+   * @return
+   */
+  public static CellType[][] readGridConfig(File gridConfig) {
     try (Scanner scanner = new Scanner(gridConfig)) {
       // Get number of rows and columns from the file
       int rows = tryNextInt(scanner);
@@ -52,7 +62,7 @@ class ConfigReader {
         }
       }
 
-      return new GameGrid(types);
+      return types;
     } catch (FileNotFoundException e) {
       throw new IllegalArgumentException("File could not be found");
     } catch (NumberFormatException e) {
@@ -60,20 +70,26 @@ class ConfigReader {
     }
   }
 
-  // Scans through the given file and produces a List of GameCard according to the
-  // options specified. Throws an IllegalArgumentException if the file is not formatted
-  // properly or if the file could not be found. The file should follow this format:
-  // CARD_NAME NORTH SOUTH EAST WEST
-  // CARD_NAME NORTH SOUTH EAST WEST
-  // CARD_NAME NORTH SOUTH EAST WEST
-  // ...
-  static List<GameCard> readCardDatabase(File cardDatabase) {
-    List<GameCard> cards = new ArrayList<GameCard>();
+  /**
+   * Scans through the given file and produces a list of String representations of cards
+   * according to the options specified. Throws an IllegalArgumentException if the file is not
+   * formatted properly or if the file could not be found. The file should follow this format:<br>
+   * CARD_NAME NORTH SOUTH EAST WEST<br>
+   * CARD_NAME NORTH SOUTH EAST WEST<br>
+   * CARD_NAME NORTH SOUTH EAST WEST<br>
+   * ...<br>
+   * With CARD_NAME being a unique String, and NORTH, SOUTH, EAST, and WEST, being any integer
+   * 1-9 inclusive, or the letter "A".
+   * @param cardDatabase the file to be read
+   * @return a list of Strings, each one representing a card in the database
+   */
+  public static List<String> readCardDatabase(File cardDatabase) {
+    List<String> cards = new ArrayList<String>();
     try (Scanner scanner = new Scanner(cardDatabase)) {
-      cards.add(makeCard(scanner, cards));
+      cards.add(makeCardString(scanner, cards));
       while (scanner.hasNextLine()) {
         scanner.nextLine();
-        cards.add(makeCard(scanner, cards));
+        cards.add(makeCardString(scanner, cards));
       }
       return cards;
     } catch (FileNotFoundException e) {
@@ -83,26 +99,30 @@ class ConfigReader {
     }
   }
 
-  private static boolean nameUnique(String name, List<GameCard> currentDeck) {
-    for (GameCard card : currentDeck) {
-      if (card.cardName.equals(name)) {
+  // Determines whether the given card name is unique
+  private static boolean nameUnique(String name, List<String> currentDeck) {
+    for (String card : currentDeck) {
+      String[] cardFields = card.split(" ");
+      if (name == cardFields[0]) {
         return false;
       }
     }
     return true;
   }
 
-  // Constructs a GameCard with the values scanned by the given Scanner
-  private static GameCard makeCard(Scanner scanner, List<GameCard> currentDeck) {
+  // Constructs a String that represents a GameCard with the values scanned by
+  // the given Scanner
+  private static String makeCardString(Scanner scanner, List<String> currentDeck) {
+    String card = "";
     String cardName = tryNext(scanner);
     if (!nameUnique(cardName, currentDeck)) {
       throw new IllegalArgumentException("All card names must be unique");
     }
-    CardValue north = CardValue.getByAbbrev(tryNext(scanner));
-    CardValue south = CardValue.getByAbbrev(tryNext(scanner));
-    CardValue east = CardValue.getByAbbrev(tryNext(scanner));
-    CardValue west = CardValue.getByAbbrev(tryNext(scanner));
-    return new GameCard(cardName, north, south, east, west);
+    String north = tryNext(scanner) + " ";
+    String south = tryNext(scanner) + " ";
+    String east = tryNext(scanner) + " ";
+    String west = tryNext(scanner);
+    return card + cardName + " " + north + south + east + west;
   }
 
   // Returns the next String if there is one, and throws an IllegalArgumentException if not

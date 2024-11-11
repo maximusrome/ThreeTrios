@@ -46,3 +46,11 @@ There are three important folders:
 - test: Contains all of our tests including tests for the interface, text view, and implementation details of the ClassicThreeTriosModel class.
 - docs: Contains this document as well as several configuration files for the grid and cards.
 
+# Changes for Part 2
+
+In part 2 of this assignment, we've made several changes to the model:
+- Added an isValidMove observation to determine whether a certain move is valid
+- Added the howManyFlips observation to determine how many cards the current player can flip with the given move
+- Moved the ConfigReader class out of the model and into the controller
+- Removed fields like playerHand, playerCardsOnGrid from the player class and created fields in the model to hold that information instead.
+- The Player class was moved from the model to its own package outside the MVC

@@ -6,6 +6,8 @@ import org.junit.Test;
 import java.io.File;
 import java.util.List;
 
+import controller.ConfigReader;
+
 /**
  * Tests for implementation specific behaviors of ClassicThreeTriosModel.
  */
@@ -34,7 +36,7 @@ public class ClassicModelImplementationTests {
   public void readGridConfig() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     Assert.assertFalse(grid.isGridFull());
     Assert.assertEquals(3, grid.getRowCount());
     Assert.assertEquals(3, grid.getColCount());
@@ -60,14 +62,14 @@ public class ClassicModelImplementationTests {
   public void readCardDatabase() {
     File cardDatabase7Cards = new File("docs" + File.separator +
             "card-database-seven-cards");
-    List<GameCard> cards = ConfigReader.readCardDatabase(cardDatabase7Cards);
-    Assert.assertEquals("CorruptKing", cards.get(0).cardName);
-    Assert.assertEquals("AngryDragon", cards.get(1).cardName);
-    Assert.assertEquals("WindBird", cards.get(2).cardName);
-    Assert.assertEquals("HeroKnight", cards.get(3).cardName);
-    Assert.assertEquals("WorldDragon", cards.get(4).cardName);
-    Assert.assertEquals("SkyWhale", cards.get(5).cardName);
-    Assert.assertEquals("PaperPenguin", cards.get(6).cardName);
+    List<String> cards = ConfigReader.readCardDatabase(cardDatabase7Cards);
+    Assert.assertEquals("CorruptKing", cards.get(0).split(" ")[0]);
+    Assert.assertEquals("AngryDragon", cards.get(1).split(" ")[0]);
+    Assert.assertEquals("WindBird", cards.get(2).split(" ")[0]);
+    Assert.assertEquals("HeroKnight", cards.get(3).split(" ")[0]);
+    Assert.assertEquals("WorldDragon", cards.get(4).split(" ")[0]);
+    Assert.assertEquals("SkyWhale", cards.get(5).split(" ")[0]);
+    Assert.assertEquals("PaperPenguin", cards.get(6).split(" ")[0]);
   }
 
   @Test(expected = IllegalArgumentException.class)
@@ -77,13 +79,20 @@ public class ClassicModelImplementationTests {
     ConfigReader.readCardDatabase(badFormat);
   }
 
+  @Test(expected = IllegalArgumentException.class)
+  public void readCardDatabaseNonUniqueNames() {
+    File nonUniqueNames = new File("docs" + File.separator +
+            "card-db-non-unique-names");
+    ConfigReader.readCardDatabase(nonUniqueNames);
+  }
+
   // GameGrid Tests
 
   @Test
   public void testGameGridRowAndColumnCount() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     Assert.assertEquals(3, grid.getRowCount());
     Assert.assertEquals(3, grid.getColCount());
   }
@@ -92,7 +101,7 @@ public class ClassicModelImplementationTests {
   public void testIsCellHole() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     Assert.assertTrue(grid.isCellHole(0, 0));
     Assert.assertFalse(grid.isCellHole(0, 1));
   }
@@ -101,7 +110,7 @@ public class ClassicModelImplementationTests {
   public void testCountOccupiableCells() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     Assert.assertEquals(3, grid.countOccupiableCells());
   }
 
@@ -109,7 +118,7 @@ public class ClassicModelImplementationTests {
   public void testSetCellAddsCard() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     GameCard card = new GameCard("Dragon", CardValue.FOUR,
             CardValue.THREE, CardValue.TWO, CardValue.ONE);
     grid.setCell(card, 0, 1);
@@ -120,7 +129,7 @@ public class ClassicModelImplementationTests {
   public void testSetCellInHoleThrowsException() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     GameCard card = new GameCard("Dragon", CardValue.FOUR,
             CardValue.THREE, CardValue.TWO, CardValue.ONE);
     grid.setCell(card, 0, 0);
@@ -130,7 +139,7 @@ public class ClassicModelImplementationTests {
   public void testCopyGridCreatesSeparateInstance() {
     File gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
-    GameGrid grid = ConfigReader.readGridConfig(gridConfig3By3);
+    GameGrid grid = new GameGrid(ConfigReader.readGridConfig(gridConfig3By3));
     GameGrid copiedGrid = grid.copyGrid();
     Assert.assertNotSame(grid, copiedGrid);
     Assert.assertEquals(grid.getRowCount(), copiedGrid.getRowCount());
@@ -138,54 +147,4 @@ public class ClassicModelImplementationTests {
     Assert.assertTrue(copiedGrid.isCellHole(0, 0));
   }
 
-  // HumanPlayer Tests
-
-  @Test
-  public void testSetHandAddsCards() {
-    HumanPlayer player = new HumanPlayer();
-    List<GameCard> cards = List.of(new GameCard("Dragon",
-            CardValue.FOUR, CardValue.THREE, CardValue.TWO, CardValue.ONE));
-    player.setHand(cards);
-    Assert.assertEquals(1, player.getHand().size());
-  }
-
-  @Test(expected = IllegalArgumentException.class)
-  public void testSetHandThrowsOnNull() {
-    HumanPlayer player = new HumanPlayer();
-    player.setHand(null);
-  }
-
-  @Test
-  public void testRemoveCardFromHand() {
-    HumanPlayer player = new HumanPlayer();
-    List<GameCard> cards = List.of(new GameCard("Dragon",
-            CardValue.FOUR, CardValue.THREE, CardValue.TWO, CardValue.ONE));
-    player.setHand(cards);
-    GameCard removedCard = player.removeCardFromHand(0);
-    Assert.assertEquals("Dragon", removedCard.cardName);
-    Assert.assertTrue(player.getHand().isEmpty());
-  }
-
-  @Test(expected = IllegalArgumentException.class)
-  public void testRemoveCardFromHandThrowsOnInvalidIndex() {
-    HumanPlayer player = new HumanPlayer();
-    player.removeCardFromHand(1);  // Invalid index
-  }
-
-  @Test
-  public void testGetCardsOnGridInitiallyEmpty() {
-    HumanPlayer player = new HumanPlayer();
-    Assert.assertTrue(player.getCardsOnGrid().isEmpty());
-  }
-
-  @Test
-  public void testGetHandReturnsCopy() {
-    HumanPlayer player = new HumanPlayer();
-    List<GameCard> cards = List.of(new GameCard("Dragon",
-            CardValue.FOUR, CardValue.THREE, CardValue.TWO, CardValue.ONE));
-    player.setHand(cards);
-    List<GameCard> handCopy = player.getHand();
-    handCopy.clear(); // Attempt to modify the copy
-    Assert.assertEquals(1, player.getHand().size()); // Ensure original hand
-  }
 }

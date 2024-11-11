@@ -1,7 +1,5 @@
 package model;
 
-import java.awt.Color;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -11,73 +9,71 @@ import java.util.Random;
  * A model representing the game of Three Trios. This model manages the game state,
  * player actions, the game grid, and the core logic for the placing and battle phases.
  *
- * <p>INVARIANT: Each card name within the game must be unique.</p>
+ * <p>INVARIANT: Each card name within the game is unique.</p>
  */
 public class ClassicThreeTriosModel implements ThreeTriosModel {
   private GameGrid grid;
-  private Player player1;
-  private Player player2;
-  private Player currentPlayer;
-  private boolean gameStarted;
+  private List<GameCard> player1Hand;
+  private List<GameCard> player2Hand;
+  private List<GameCard> player1CardsOnGrid;
+  private List<GameCard> player2CardsOnGrid;
+  private PlayerColor currentPlayer;
   private boolean gameOver;
-  private Random rand;
 
   /**
-   * Constructs a new ClassicThreeTriosModel without a specified Random instance.
+   * Constructor for ClassicThreeTriosModel that takes in a representation of the grid,
+   * and a list of cards to initiate the game.
    * This is suitable for games where card dealing does not require predictable shuffling.
+   * @param gridCells a 2-d array of cell types that will be used to construct the grid
+   * @param cards the list of cards used to populate the players' hands:
+   *              Each String in the list must follow the following format:<br>
+   *              CARD_NAME NORTH SOUTH EAST WEST<br>
+   *              With CARD_NAME being a unique String, and NORTH, SOUTH, EAST, and WEST,
+   *              being any integer 1-9 inclusive, or the letter "A"
+   * @throws IllegalArgumentException if the given grid or cards is null
+   * @throws IllegalArgumentException if the given list of cards is not formatted properly
+   * @throws IllegalArgumentException if the number of cards in the given list
+   *    is less than the number of occupiable cells in the grid + 1
    */
-  public ClassicThreeTriosModel() {
-    this.gameStarted = false;
-    this.gameOver = false;
-    this.rand = null;
+  public ClassicThreeTriosModel(CellType[][] gridCells, List<String> cards) {
+    this(gridCells, cards, null);
   }
 
   /**
-   * Constructor for ClassicThreeTriosModel with a specific Random instance.
+   * Constructor for ClassicThreeTriosModel that takes in a representation of the grid,
+   * a list of cards, and a random object to initiate the game.
    * This constructor allows control over random events in the game, useful for testing.
-   *
+   * @param gridCells a 2-d array of cell types that will be used to construct the grid
+   * @param cards the list of cards used to populate the players' hands:
+   *    *         Each String in the list must follow the following format:<br>
+   *    *         CARD_NAME NORTH SOUTH EAST WEST<br>
+   *    *         With CARD_NAME being a unique String, and NORTH, SOUTH, EAST, and WEST,
+   *    *         being any integer 1-9 inclusive, or the letter "A"
    * @param rand the Random instance to be used for random events in the game
+   * @throws IllegalArgumentException if the given grid or cards is null
+   * @throws IllegalArgumentException if the given list of cards is not formatted properly
+   * @throws IllegalArgumentException if the number of cards in the given list
+   *    is less than the number of occupiable cells in the grid + 1
    */
-  public ClassicThreeTriosModel(Random rand) {
-    this.gameStarted = false;
-    this.gameOver = false;
-    this.rand = rand;
-  }
-
-  @Override
-  public void startGame(File gridConfig, File cardDatabase) {
-    if (gridConfig == null || cardDatabase == null) {
-      throw new IllegalArgumentException("Config files cannot be null");
-    }
-    if (gameStarted) {
-      throw new IllegalStateException("Game already started");
-    }
-    if (gameOver) {
-      throw new IllegalStateException("Game has ended");
-    }
+  public ClassicThreeTriosModel(CellType[][] gridCells, List<String> cards, Random rand) {
 
     // Read the grid configuration and card database
-    GameGrid gameGrid;
-    List<GameCard> deck;
-    try {
-      gameGrid = ConfigReader.readGridConfig(gridConfig);
-      deck = ConfigReader.readCardDatabase(cardDatabase);
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("Error in configuration file: " + e.getMessage());
-    }
-    this.grid = gameGrid;
+    grid = new GameGrid(gridCells);
 
     // Ensure enough cards to fill the grid and players' hands
     int cardCells = grid.countOccupiableCells();
-    if (cardCells % 2 == 0) {
-      throw new IllegalArgumentException("Number of cells in grid must be odd.");
-    }
     int requiredCards = cardCells + 1;
-    if (deck.size() < requiredCards) {
+    if (cards.size() < requiredCards) {
       throw new IllegalArgumentException("Not enough cards to fill the grid and players' hands.");
     }
 
     // Shuffle and populate player hands
+    List<GameCard> deck;
+    try {
+      deck = buildDeck(cards);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Card Strings are not properly formatted");
+    }
     if (rand == null) {
       Collections.shuffle(deck);
     } else {
@@ -87,40 +83,49 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     List<GameCard> p1Hand = new ArrayList<>(deck.subList(0, handSize));
     List<GameCard> p2Hand = new ArrayList<>(deck.subList(handSize, requiredCards));
 
-    this.player1 = new HumanPlayer();
-    player1.setHand(p1Hand);
-    this.player2 = new HumanPlayer();
-    player2.setHand(p2Hand);
-    currentPlayer = player1;
-    this.gameStarted = true;
+    player1Hand = p1Hand;
+    player2Hand = p2Hand;
+    player1CardsOnGrid = new ArrayList<GameCard>();
+    player2CardsOnGrid = new ArrayList<GameCard>();
+    currentPlayer = PlayerColor.RED;
+    this.gameOver = false;
+  }
+
+  // Constructs a deck of cards by parsing Strings in the given list of Strings
+  private List<GameCard> buildDeck(List<String> cards) throws IllegalArgumentException {
+    List<GameCard> deck = new ArrayList<GameCard>();
+    for (String card : cards) {
+      String[] cardFields = card.split(" ");
+      if (cardFields.length < 5) {
+        throw new IllegalArgumentException("Card Strings are not properly formatted");
+      }
+      String cardName = cardFields[0];
+      CardValue north;
+      CardValue south;
+      CardValue east;
+      CardValue west;
+      try {
+        north = CardValue.getByAbbrev(cardFields[1]);
+        south = CardValue.getByAbbrev(cardFields[2]);
+        east = CardValue.getByAbbrev(cardFields[3]);
+        west = CardValue.getByAbbrev(cardFields[4]);
+      } catch (IllegalArgumentException e) {
+        throw new IllegalArgumentException("Card Strings are not properly formatted");
+      }
+      deck.add(new GameCard(cardName, north, south, east, west));
+    }
+    return deck;
   }
 
   @Override
   public void playToGrid(int cardIdxInHand, int row, int col) {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
     if (gameOver) {
       throw new IllegalStateException("Game is over");
     }
 
-    // Remove card from player hand and add it to the grid.
-    // Ensures that the player object recognizes this
-    GameCard chosenCard;
-    chosenCard = currentPlayer.removeCardFromHand(cardIdxInHand);
-    currentPlayer.getCardsOnGrid().add(chosenCard);
-
-    // Place the card on the grid
-    try {
-      grid.setCell(chosenCard, row, col);
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("Invalid cardIdx, row, or col");
-    } catch (IllegalStateException e) {
-      throw new IllegalStateException("Cannot play a card to a hole");
-    }
-
-    // Handle the battle phase
-    handleBattle(grid, chosenCard, row, col);
+    // play to grid and handle combo
+    playToGridHelp(grid, getCurrentPlayerHand(), getCurrentPlayerCardsOnGrid(),
+            getOpponentCardsOnGrid(), cardIdxInHand, row, col);
 
     // Check for game-over condition and update if necessary
     if (grid.isGridFull()) {
@@ -128,58 +133,49 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
 
     // Switch player turn
-    if (currentPlayer == player1) {
-      currentPlayer = player2;
+    if (currentPlayer == PlayerColor.RED) {
+      currentPlayer = PlayerColor.BLUE;
     } else {
-      currentPlayer = player1;
+      currentPlayer = PlayerColor.RED;
     }
   }
 
-  @Override
-  public boolean isGameOver() {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
+  private int playToGridHelp(GameGrid gridToPlay, List<GameCard> currentPlayerHand,
+                             List<GameCard> currentPlayerCardsOnGrid,
+                             List<GameCard> opponentCardsOnGrid,
+                             int CardIdxInHand, int row, int col) {
+    // Remove card from player hand and add it to the grid.
+    GameCard chosenCard;
+    try {
+      chosenCard = currentPlayerHand.remove(CardIdxInHand);
+    } catch (IndexOutOfBoundsException e) {
+      throw new IllegalArgumentException("The given cardIdxInHand must map to a card in the " +
+              "current player's hand");
     }
-    return gameOver;
-  }
+    currentPlayerCardsOnGrid.add(chosenCard);
 
-  @Override
-  public Color winningPlayer() {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
-    if (!gameOver) {
-      throw new IllegalStateException("Game has not ended");
+    // Place the card on the grid
+    try {
+      gridToPlay.setCell(chosenCard, row, col);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Invalid cardIdx, row, or col");
+    } catch (IllegalStateException e) {
+      throw new IllegalStateException(
+              "Cannot play a card to a hole or a cell that is already occupied");
     }
 
-    int p1Score = player1.getHand().size() + player1.getCardsOnGrid().size();
-    int p2Score = player2.getHand().size() + player2.getCardsOnGrid().size();
-
-    if (p1Score > p2Score) {
-      return Color.RED;
-    } else if (p2Score > p1Score) {
-      return Color.BLUE;
-    } else {
-      return null; // Game is a tie
-    }
-  }
-
-  @Override
-  public List<GameCard> getPlayerHand(Color color) {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
-    if (color == Color.RED) {
-      return player1.getHand();
-    } else if (color == Color.BLUE) {
-      return player2.getHand();
-    } else {
-      throw new IllegalArgumentException("Color must be red or blue");
-    }
+    // Handle the battle phase
+    return handleBattle(gridToPlay, currentPlayerHand, currentPlayerCardsOnGrid, opponentCardsOnGrid,
+            chosenCard, row, col);
   }
 
   // Handles the battle phase and combo step
-  private void handleBattle(GameGrid grid, GameCard placedCard, int row, int col) {
+  private int handleBattle(GameGrid gridToBattle,
+                            List<GameCard> currentPlayerHand,
+                            List<GameCard> currentPlayerCardsOnGrid,
+                            List<GameCard> opponentCardsOnGrid,
+                            GameCard placedCard, int row, int col) {
+    int numFlips = 0;
     int[][] directions = {
             {-1, 0}, // North
             {1, 0},  // South
@@ -188,40 +184,87 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     };
 
     CardValue[] placedCardValues = {placedCard.north, placedCard.south,
-                                    placedCard.west, placedCard.east};
+            placedCard.west, placedCard.east};
 
     for (int i = 0; i < directions.length; i++) {
       int newRow = row + directions[i][0];
       int newCol = col + directions[i][1];
 
-      if (newRow >= 0 && newRow < grid.getRowCount()
-              && newCol >= 0 && newCol < grid.getColCount()) {
-        GameCard adjacentCard = grid.getCard(newRow, newCol);
+      if (newRow >= 0 && newRow < gridToBattle.getRowCount()
+              && newCol >= 0 && newCol < gridToBattle.getColCount()) {
+        GameCard adjacentCard = gridToBattle.getCard(newRow, newCol);
 
         // Check for opponent's card and perform battle
         if (adjacentCard != null
-                && (!currentPlayer.getHand().contains(adjacentCard)
-                        && !currentPlayer.getCardsOnGrid().contains(adjacentCard))) {
+                && (!currentPlayerHand.contains(adjacentCard)
+                && !currentPlayerCardsOnGrid.contains(adjacentCard))) {
           CardValue adjacentCardValue = getOppositeDirectionValue(adjacentCard, i);
           if (placedCardValues[i].getValue() > adjacentCardValue.getValue()) {
-            if (currentPlayer == player1) {
-              player1.getCardsOnGrid().add(player2.getCardsOnGrid().remove(
-                      player2.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
-            } else {
-              player2.getCardsOnGrid().add(player1.getCardsOnGrid().remove(
-                      player1.getCardsOnGrid().indexOf(grid.getCard(newRow, newCol))));
-            }
-            handleCombo(grid, newRow, newCol);  // Trigger combo step
+            currentPlayerCardsOnGrid.add(opponentCardsOnGrid.remove(opponentCardsOnGrid.indexOf(
+                    gridToBattle.getCard(newRow, newCol))));
+            numFlips++;
+            numFlips += handleBattle(gridToBattle, currentPlayerHand, currentPlayerCardsOnGrid,
+                    opponentCardsOnGrid, gridToBattle.getCard(newRow, newCol), newRow, newCol);
           }
         }
       }
     }
+    return numFlips;
   }
 
-  // Recursive combo logic
-  private void handleCombo(GameGrid grid, int row, int col) {
-    GameCard comboCard = grid.getCard(row, col);
-    handleBattle(grid, comboCard, row, col);  // Recurse for combo step
+  @Override
+  public boolean isGameOver() {
+    return gameOver;
+  }
+
+  @Override
+  public PlayerColor winningPlayer() {
+    if (!gameOver) {
+      throw new IllegalStateException("Game has not ended");
+    }
+
+    int p1Score = player1Hand.size() + player1CardsOnGrid.size();
+    int p2Score = player2Hand.size() + player2CardsOnGrid.size();
+
+    if (p1Score > p2Score) {
+      return PlayerColor.RED;
+    } else if (p2Score > p1Score) {
+      return PlayerColor.BLUE;
+    } else {
+      return null; // Game is a tie
+    }
+  }
+
+  @Override
+  public List<GameCard> getPlayerHand(PlayerColor color) {
+    if (color == null) {
+      throw new IllegalArgumentException("Color cannot be null");
+    }
+    List<GameCard> copy = new ArrayList<GameCard>();
+    List<GameCard> requestedPlayerHand;
+    if (color == PlayerColor.RED) {
+      requestedPlayerHand = player1Hand;
+    } else {
+      requestedPlayerHand = player2Hand;
+    }
+    copy.addAll(requestedPlayerHand);
+    return copy;
+  }
+
+  private List<GameCard> getCurrentPlayerHand() {
+    if (currentPlayer == PlayerColor.RED) {
+      return player1Hand;
+    } else {
+      return player2Hand;
+    }
+  }
+
+  private List<GameCard> getCurrentPlayerCardsOnGrid() {
+    if (currentPlayer == PlayerColor.RED) {
+      return player1CardsOnGrid;
+    } else {
+      return player2CardsOnGrid;
+    }
   }
 
   private CardValue getOppositeDirectionValue(GameCard card, int directionIndex) {
@@ -236,25 +279,16 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
   @Override
   public int getNumGridRows() {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
     return grid.getRowCount();
   }
 
   @Override
   public int getNumGridCols() {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
     return grid.getColCount();
   }
 
   @Override
   public GameCard getCardAt(int row, int col) {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
     try {
       return grid.getCard(row, col);
     } catch (IndexOutOfBoundsException e) {
@@ -263,29 +297,19 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   @Override
-  public Color getCurrentPlayer() {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
-    if (currentPlayer == player1) {
-      return Color.RED;
-    } else {
-      return Color.BLUE;
-    }
+  public PlayerColor getCurrentPlayer() {
+    return currentPlayer;
   }
 
   @Override
-  public Color cardOwner(GameCard card) {
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
+  public PlayerColor cardOwner(GameCard card) {
     if (card == null) {
       throw new IllegalArgumentException("Given card is null");
     }
-    if (player1.getHand().contains(card) || player1.getCardsOnGrid().contains(card)) {
-      return Color.RED;
-    } else if (player2.getHand().contains(card) || player2.getCardsOnGrid().contains(card)) {
-      return Color.BLUE;
+    if (player1Hand.contains(card) || player1CardsOnGrid.contains(card)) {
+      return PlayerColor.RED;
+    } else if (player2Hand.contains(card) || player2CardsOnGrid.contains(card)) {
+      return PlayerColor.BLUE;
     } else {
       throw new IllegalArgumentException("Given card is not in the game");
     }
@@ -294,9 +318,6 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   @Override
   public boolean isHole(int row, int col) {
     boolean isHole;
-    if (!gameStarted) {
-      throw new IllegalStateException("Game has not started");
-    }
     try {
       isHole = grid.isCellHole(row, col);
     } catch (IndexOutOfBoundsException e) {
@@ -307,18 +328,32 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
   @Override
   public int howManyFlips(int cardIdxInHand, int row, int col) {
-    // TODO: Implement this
-    // TODO: Create private playToGrid and handleBattle helpers that do the bulk of the
-    //        heavy-lifting and take in grids as a param however the public functions will
-    //        call the helpers with the models grid as an arg whereas when used for this function
-    //        with a copy of the grid, the helper can be called directly so as to not muatate the
-    //        current game grid.
-    // copy grid
-    // play card to a cell in the copy
-    // handle the battle using the copy
-    // calculate the number of player cards on grid after play compared to before
-    // return that number
-    return 0; // stub
+    GameGrid gridCopy = grid.copyGrid();
+    List<GameCard> currentPlayerHandCopy = getPlayerHand(currentPlayer);
+    List<GameCard> currentPlayerCardsOnGridCopy =
+            new ArrayList<GameCard>(getCurrentPlayerCardsOnGrid());
+    List<GameCard> opponentCardsOnGridCopy =
+            new ArrayList<GameCard>(getOpponentCardsOnGrid());
+    return playToGridHelp(gridCopy, currentPlayerHandCopy, currentPlayerCardsOnGridCopy,
+            opponentCardsOnGridCopy, cardIdxInHand, row, col);
+  }
+
+  private List<GameCard> getOpponentCardsOnGrid() {
+    if (currentPlayer == PlayerColor.RED) {
+      return player2CardsOnGrid;
+    } else {
+      return player1CardsOnGrid;
+    }
+  }
+
+  @Override
+  public boolean isValidMove(int cardIdxInHand, int row, int col) {
+    return cardIdxInHand >= 0
+            && cardIdxInHand < getCurrentPlayerHand().size()
+            && row >= 0 && row < getNumGridRows()
+            && col >= 0 && col < getNumGridCols()
+            && !grid.isCellHole(row, col)
+            && grid.getCard(row, col) == null;
   }
 
 }

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.Random;
 
 import model.ClassicThreeTriosModel;
+import controller.ConfigReader;
 import model.ThreeTriosModel;
 import view.ClassicThreeTriosTextView;
 import view.ThreeTriosView;
@@ -29,18 +30,22 @@ public class TextViewTests {
 
   @Before
   public void init() {
-    gameStarted3By3 = new ClassicThreeTriosModel(new Random(1));
-    gameStarted5By5 = new ClassicThreeTriosModel(new Random(1));
-    gridConfig5By5 = new File("docs" + File.separator +
-            "grid-five-by-five");
-    cardDatabase18Cards = new File("docs" + File.separator +
-            "card-database-eighteen-cards");
-    gameStarted5By5.startGame(gridConfig5By5, cardDatabase18Cards);
     gridConfig3By3 = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
     cardDatabase7Cards = new File("docs" + File.separator +
             "card-database-seven-cards");
-    gameStarted3By3.startGame(gridConfig3By3, cardDatabase7Cards);
+    gameStarted3By3 = new ClassicThreeTriosModel(
+            ConfigReader.readGridConfig(gridConfig3By3),
+            ConfigReader.readCardDatabase(cardDatabase7Cards),
+            new Random(1));
+    gridConfig5By5 = new File("docs" + File.separator +
+            "grid-five-by-five");
+    cardDatabase18Cards = new File("docs" + File.separator +
+            "card-database-eighteen-cards");
+    gameStarted5By5 = new ClassicThreeTriosModel(
+            ConfigReader.readGridConfig(gridConfig5By5),
+            ConfigReader.readCardDatabase(cardDatabase18Cards),
+            new Random(1));
     out3By3 = new StringBuilder();
     out5By5 = new StringBuilder();
     view3By3 = new ClassicThreeTriosTextView(gameStarted3By3, out3By3);
