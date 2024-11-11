@@ -21,12 +21,22 @@ public class HandPanel extends JPanel {
     addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
+        if (hand == null || hand.isEmpty()) return;
+
         int cardHeight = getHeight() / hand.size();
-        selectedCardIndex = e.getY() / cardHeight;
-        System.out.println("Selected card at index: " + selectedCardIndex);
+        int clickedIndex = e.getY() / cardHeight;
+
+        // Toggle selection or deselect if clicking outside
+        if (clickedIndex >= 0 && clickedIndex < hand.size()) {
+          selectedCardIndex = (selectedCardIndex == clickedIndex) ? -1 : clickedIndex;
+          System.out.println("Selected card at index: " + selectedCardIndex);
+        } else {
+          selectedCardIndex = -1;
+        }
         repaint();
       }
     });
+
   }
 
   public void setHand(List<GameCard> hand) {

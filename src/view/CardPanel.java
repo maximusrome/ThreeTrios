@@ -14,6 +14,13 @@ public class CardPanel extends JPanel {
     setPreferredSize(new Dimension(60, 60)); // Adjust as needed for grid size
   }
 
+  // Ensures that each card maintains a square aspect ratio on resizing
+  @Override
+  public Dimension getPreferredSize() {
+    int size = Math.min(getWidth(), getHeight());
+    return new Dimension(size, size);
+  }
+
   @Override
   protected void paintComponent(Graphics g) {
     super.paintComponent(g);
@@ -23,7 +30,7 @@ public class CardPanel extends JPanel {
     g2d.fillRect(0, 0, getWidth(), getHeight()); // Draw card background
 
     g2d.setColor(Color.BLACK);
-    g2d.setFont(new Font("Arial", Font.BOLD, 12));
+    g2d.setFont(new Font("Arial", Font.BOLD, 20));
 
     // Center coordinates for diamond layout
     int centerX = getWidth() / 2;

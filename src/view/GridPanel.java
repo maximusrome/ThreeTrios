@@ -48,9 +48,9 @@ public class GridPanel extends JPanel {
 
         // Draw cell background
         if (model.isHole(row, col)) {
-          g.setColor(Color.YELLOW);  // Hole color
+          g.setColor(Color.LIGHT_GRAY);  // Hole color
         } else {
-          g.setColor(Color.LIGHT_GRAY);
+          g.setColor(Color.YELLOW);
         }
         g.fillRect(x, y, cellWidth, cellHeight);
 
