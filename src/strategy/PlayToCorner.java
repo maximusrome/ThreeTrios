@@ -9,14 +9,18 @@ public class PlayToCorner implements GridMoveStrategy {
 
   @Override
   public Move chooseMove(ThreeTriosModel model) {
+    int lastRow = model.getNumGridRows() - 1;
+    int lastCol = model.getNumGridCols() - 1;
     if (model.isValidMove(0, 0, 0)) {
       return pickCard(0, 0, model, "top-left");
-    } else if (model.isValidMove(0, 0, model.getNumGridCols() - 1)) {
-      return pickCard(0, model.getNumGridCols() - 1, model, "top-right");
-    } else if (model.isValidMove(0, model.getNumGridRows() - 1, 0)) {
-      return pickCard(model.getNumGridRows() - 1, 0, model, "bottom-left");
+    } else if (model.isValidMove(0, 0, lastCol)) {
+      return pickCard(0, lastCol, model, "top-right");
+    } else if (model.isValidMove(0, lastRow, 0)) {
+      return pickCard(lastRow, 0, model, "bottom-left");
+    } else if (model.isValidMove(0, lastRow, lastCol)) {
+      return pickCard(lastRow, lastCol, model, "bottom-right");
     } else {
-      return pickCard(model.getNumGridRows() - 1, model.getNumGridCols() - 1, model, "bottom-right");
+      return new UpperMostLeftMost().chooseMove(model);
     }
   }
 

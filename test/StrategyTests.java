@@ -164,6 +164,16 @@ public class StrategyTests {
   }
 
   @Test
+  public void playToCornerDefaultsToUpperMostLeftMostIfNoAvailableCorner() {
+    modelAllOccupiable.playToGrid(0, 0 ,0);
+    modelAllOccupiable.playToGrid(0, 0 ,2);
+    modelAllOccupiable.playToGrid(0, 2, 0);
+    modelAllOccupiable.playToGrid(0, 2, 2);
+    Assert.assertEquals(0, cornerStrat.chooseMove(modelAllOccupiable).row);
+    Assert.assertEquals(1, cornerStrat.chooseMove(modelAllOccupiable).col);
+  }
+
+  @Test
   public void playToCornerChoosesHardestCardToFlip() {
     //TODO: Finish this
   }
@@ -178,6 +188,8 @@ public class StrategyTests {
     ThreeTriosView view = new ClassicThreeTriosTextView(model, System.out);
     System.out.println(view);
   }
+
+  //TODO: Test UpperMostLeftMost
 
   //TODO: Test PromptUser
 
