@@ -20,6 +20,7 @@ import model.ClassicThreeTriosModel;
 import controller.ConfigReader;
 import strategy.MostFlips;
 import strategy.Move;
+import strategy.PlayToCorner;
 import view.ClassicThreeTriosTextView;
 import view.ThreeTriosView;
 
@@ -30,6 +31,7 @@ public class StrategyTests {
   private ThreeTriosModel modelLimitedOptions;
   private ThreeTriosModel modelAllOccupiable;
   private MostFlips mostFlipsStrat;
+  private PlayToCorner cornerStrat;
   private File gridConfig3By3;
   private File cardDatabaseTenCards;
 
@@ -41,7 +43,7 @@ public class StrategyTests {
             "card-database-ten-cards");
     modelAllOccupiable = new ClassicThreeTriosModel(
             ConfigReader.readGridConfig(gridConfig3By3),
-            ConfigReader.readCardDatabase(cardDatabaseTenCards));
+            ConfigReader.readCardDatabase(cardDatabaseTenCards), new Random(1));
     File gridConfig3By3Limited = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
     File cardDatabaseSevenCards = new File("docs" + File.separator +
@@ -50,6 +52,7 @@ public class StrategyTests {
             ConfigReader.readGridConfig(gridConfig3By3Limited),
             ConfigReader.readCardDatabase(cardDatabaseSevenCards), new Random(2));
     mostFlipsStrat = new MostFlips();
+    cornerStrat = new PlayToCorner();
 
   }
 
@@ -130,9 +133,52 @@ public class StrategyTests {
     Assert.assertEquals(new Move(0, 1, 1), mostFlipsStrat.chooseMove(mock));
   }
 
+  @Test
+  public void playToCornerChoosesTopLeft() {
+    Assert.assertEquals(0, cornerStrat.chooseMove(modelAllOccupiable).row);
+    Assert.assertEquals(0, cornerStrat.chooseMove(modelAllOccupiable).col);
+  }
+
+  @Test
+  public void playToCornerChoosesTopRight() {
+    modelAllOccupiable.playToGrid(0, 0, 0);
+    Assert.assertEquals(0, cornerStrat.chooseMove(modelAllOccupiable).row);
+    Assert.assertEquals(2, cornerStrat.chooseMove(modelAllOccupiable).col);
+  }
+
+  @Test
+  public void playToCornerChoosesBottomLeft() {
+    modelAllOccupiable.playToGrid(0, 0 ,0);
+    modelAllOccupiable.playToGrid(0, 0 ,2);
+    Assert.assertEquals(2, cornerStrat.chooseMove(modelAllOccupiable).row);
+    Assert.assertEquals(0, cornerStrat.chooseMove(modelAllOccupiable).col);
+  }
+
+  @Test
+  public void playToCornerChoosesBottomRight() {
+    modelAllOccupiable.playToGrid(0, 0 ,0);
+    modelAllOccupiable.playToGrid(0, 0 ,2);
+    modelAllOccupiable.playToGrid(0, 2, 0);
+    Assert.assertEquals(2, cornerStrat.chooseMove(modelAllOccupiable).row);
+    Assert.assertEquals(2, cornerStrat.chooseMove(modelAllOccupiable).col);
+  }
+
+  @Test
+  public void playToCornerChoosesHardestCardToFlip() {
+    //TODO: Finish this
+  }
+
+  @Test
+  public void playToCornerDefaultsToFirstCard() {
+    //TODO: Finish this - will require a mock
+  }
+
+  // Temporary function - very helpful
   private void printGameState(ThreeTriosModel model) {
     ThreeTriosView view = new ClassicThreeTriosTextView(model, System.out);
     System.out.println(view);
   }
+
+  //TODO: Test PromptUser
 
 }
