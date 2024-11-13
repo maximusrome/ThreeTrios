@@ -6,32 +6,51 @@ ownership of their opponent's cards. The goal of the game is to end with the mos
 total, including both in hand and on board, when the grid has been entirely filled.
 
 # Quick Start
-In a main method:
+Here is a main method to get you started:
 
-ThreeTriosModel model = new ClassicThreeTriosModel();
-<br>File gridConfig = new File("docs" + File.separator + "grid-three-by-three-holes-and-occupiable");
-<br>File cardDatabase = new File("docs" + File.separator + "card-database-ten-cards");
-<br>model.startGame(gridConfig, cardDatabase);
+public static void main(String[] args) {
+File gridConfig5By5 = new File("docs" + File.separator +
+"grid-five-by-five");
+File cardDatabase18Cards = new File("docs" + File.separator +
+"card-database-eighteen-cards");
+ClassicThreeTriosModel model = new ClassicThreeTriosModel(
+ConfigReader.readGridConfig(gridConfig5By5),
+ConfigReader.readCardDatabase(cardDatabase18Cards));
+ClassicThreeTriosGUI gui = new ClassicThreeTriosGUI(model);
+gui.setVisible(true);
+}
 
 # Key Components
 
 A ThreeTriosModel interface that contains several important features:
-- The startGame method is used to begin the game and is passed two files, one for the grid configuration and another including cards
 - The playToGrid method is used to play a specific card in the currentPlayers hand to a specific cell in the grid. This method manages battle functionality and will automatically switch turns to the other player after the battles have played out.
 - A plethora of observations to peer into the current game state
 
 A ThreeTriosView interface that contains one important feature:
 - The render method is used to render the current game state
 
+A ThreeTriosGUI interface that contains one import feature:
+- The render method here is used to render the current game state graphically
+
 # Key Subcomponents
 
 A ClassicThreeTriosModel class that implements the ThreeTriosModel interface and serves as the classic version of Three Trios. There are several classes/interfaces necessary for the model to work. The most important of these classes include ConfigReader, GameCard, GameGrid and Player.
-- ConfigReader contains the behaviors necessary for reading the config files that are passed to the model
 - GameCard represents the cards necessary for playing the game.
 - GameGrid represents the game grid, including information on each cell including its type, and the card that occupies it if there is one.
-- Player is an interface that represents Player behaviors. The model contains two human players that may eventually be swapped for computer players in the future if the user desires.
 
-A ClassicThreeTriosTextView class that implements the ThreeTriosView interface. It's implementation of the render method produces a textual representation of the game that includes information regarding the current player, the current state of the grid, and the cards in the current player's hand.
+A ClassicThreeTriosGUI class that implements the ThreeTriosGUI interface. It has several classes associated with it:
+- CardPanel represents a card to be displayed
+- GridPanel is a graphical representation of the game grid,
+- HandPanel is a graphical representation of a player's hand
+
+A GridMoveStrategy interface with several strategies that implement it:
+- MostFlips
+- PlayToCorner
+- PromptUser
+- UpperMostLeftMost_
+
+A ClassicThreeTriosController class and interface soon to be implemented.
+- The controller package currently houses the ConfigReader class that contains the behaviors necessary for reading the config files.
 
 # Looking to the Future - Human Players vs. AI
 
@@ -42,9 +61,9 @@ In considering the idea that AI players may be implemented we decided to create 
 # Source Organization
 
 There are three important folders:
-- src: Contains the model and view packages each containing the interfaces and classes associated with that part.
-- test: Contains all of our tests including tests for the interface, text view, and implementation details of the ClassicThreeTriosModel class.
-- docs: Contains this document as well as several configuration files for the grid and cards.
+- src: Contains the model, view, player, and strategy packages each containing the interfaces and classes associated with that part.
+- test: Contains all of our tests including tests for the interface, text view, implementation details of the ClassicThreeTriosModel class, and strategies. Also includes any mocks used in testing.
+- docs: Contains this document, several configuration files for the grid and cards, and a transcript from the LogCellsInspectedModelMock that lists each cell that is inspected by the MostFlips strategy.
 
 # Changes for Part 2
 
