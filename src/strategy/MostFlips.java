@@ -1,6 +1,5 @@
 package strategy;
 
-import model.PlayerColor;
 import model.ThreeTriosModel;
 
 /**

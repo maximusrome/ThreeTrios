@@ -1,5 +1,7 @@
 package strategy;
 
+import java.util.Objects;
+
 /**
  * Represents the information necessary to play to the grid in a game of ThreeTrios.
  */
@@ -29,5 +31,10 @@ public class Move {
     return this.cardIdxInHand == other.cardIdxInHand
             && this.row == other.row
             && this.col == other.col;
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(cardIdxInHand, row, col);
   }
 }

@@ -274,6 +274,23 @@ public class ModelInterfaceTests {
   }
 
   @Test
+  public void howManyFlipsLargeGame() {
+    File grid3By3NoHoles = new File("docs" + File.separator + "grid-all-occupiable");
+    File cardDb10Cards = new File("docs" + File.separator + "card-database-ten-cards");
+    ThreeTriosModel largeGame = new ClassicThreeTriosModel(
+            ConfigReader.readGridConfig(grid3By3NoHoles),
+            ConfigReader.readCardDatabase(cardDb10Cards),
+            new Random(1));
+    largeGame.playToGrid(0, 0, 0);
+    largeGame.playToGrid( 0, 0, 1);
+    largeGame.playToGrid(0, 1, 1);
+    largeGame.playToGrid( 3, 2, 2);
+    largeGame.playToGrid(2, 1, 2);
+    largeGame.playToGrid( 1, 2, 1);
+    Assert.assertEquals(3, largeGame.howManyFlips(0, 0, 2));
+  }
+
+  @Test
   public void howManyFlipsDoesNotMutateState() {
     model3By3.playToGrid(1, 1, 1);
     model3By3.howManyFlips(0, 2, 1);

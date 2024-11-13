@@ -11,7 +11,6 @@ public class ClassicThreeTriosGUI extends JFrame {
   private final HandPanel player1Hand;
   private final HandPanel player2Hand;
   private final GridPanel gameGrid;
-
   private int selectedCardIndex = -1; // Track selected card index
 
   public ClassicThreeTriosGUI(ThreeTriosModel model) {

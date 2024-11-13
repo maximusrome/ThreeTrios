@@ -3,7 +3,17 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+import java.util.Scanner;
 
+import mocks.LiarFlipsModelMock;
+import mocks.LogCellsInspectedModelMock;
 import mocks.ZeroFlipsModelMock;
 import model.ThreeTriosModel;
 import model.ClassicThreeTriosModel;
@@ -38,7 +48,7 @@ public class StrategyTests {
             "card-database-seven-cards");
     modelLimitedOptions = new ClassicThreeTriosModel(
             ConfigReader.readGridConfig(gridConfig3By3Limited),
-            ConfigReader.readCardDatabase(cardDatabaseSevenCards));
+            ConfigReader.readCardDatabase(cardDatabaseSevenCards), new Random(2));
     mostFlipsStrat = new MostFlips();
 
   }
@@ -60,6 +70,8 @@ public class StrategyTests {
 
   @Test
   public void mostFlipsChoosesCardNotFirstInHand() {
+    modelLimitedOptions.playToGrid(1, 2, 1);
+    Assert.assertEquals(new Move(1, 1, 1), mostFlipsStrat.chooseMove(modelLimitedOptions));
   }
 
   @Test
@@ -75,24 +87,47 @@ public class StrategyTests {
     }
   }
 
+  @Test
+  public void ensureMostFlipsChecksAllCells() {
+    ThreeTriosModel mock = new LogCellsInspectedModelMock(
+            ConfigReader.readGridConfig(gridConfig3By3),
+            ConfigReader.readCardDatabase(cardDatabaseTenCards));
+    List<String> logs = new ArrayList<String>();
+    String directory = "docs" + File.separator + "strategy-transcript";
+    try (FileWriter writer = new FileWriter(directory)) {
+      // Clears transcript
+    } catch (IOException e) {
+      System.err.println("Failed to clear file: " + e.getMessage());
+    }
+    mostFlipsStrat.chooseMove(mock);
+    try (Scanner scanner = new Scanner(new File(directory))) {
+      while (scanner.hasNextLine()) {
+        logs.add(scanner.nextLine());
+      }
+    } catch (FileNotFoundException e) {
+      Assert.fail();
+    }
+    Assert.assertTrue(logs.containsAll(new ArrayList<String>(
+            Arrays.asList("Cell inspected: 0 0", "Cell inspected: 0 1",
+                    "Cell inspected: 0 2", "Cell inspected: 1 0",
+                    "Cell inspected: 1 1", "Cell inspected: 1 2",
+                    "Cell inspected: 2 0", "Cell inspected: 2 1",
+                    "Cell inspected: 2 2"))));
+  }
+
   private void checkMove(ThreeTriosModel mock, Move move, int cardIdx, int row, int col) {
     move = mostFlipsStrat.chooseMove(mock);
-    Assert.assertTrue(new Move(cardIdx, row, col).equals(move));
+    Assert.assertEquals(new Move(cardIdx, row, col), move);
     mock.playToGrid(move.cardIdxInHand, move.row, move.col);
     ((ZeroFlipsModelMock) mock).playToAdjacent(move.cardIdxInHand, move.row, move.col);
   }
 
   @Test
-  public void mostFlipsStrategyNoCardsPlayedYet() {
-    Assert.assertTrue(new Move(0, 0, 1).equals(mostFlipsStrat.chooseMove(modelLimitedOptions)));
-  }
-
-  // Only works sometimes?
-  // Sometimes chooses the first card in hand, other times not...
-  @Test
-  public void mostFlipsStrategyPicksMostFlips() {
-    modelLimitedOptions.playToGrid(1, 0, 1);
-    Assert.assertTrue(new Move(0, 1, 1).equals(mostFlipsStrat.chooseMove(modelLimitedOptions)));
+  public void mostFlipsChoosesMostValuableLocation() {
+    ThreeTriosModel mock = new LiarFlipsModelMock(
+            ConfigReader.readGridConfig(gridConfig3By3),
+            ConfigReader.readCardDatabase(cardDatabaseTenCards));
+    Assert.assertEquals(new Move(0, 1, 1), mostFlipsStrat.chooseMove(mock));
   }
 
   private void printGameState(ThreeTriosModel model) {
