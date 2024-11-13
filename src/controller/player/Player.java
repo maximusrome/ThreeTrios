@@ -2,7 +2,7 @@ package controller.player;
 
 import model.PlayerColor;
 import model.ThreeTriosModel;
-import strategy.Posn;
+import strategy.Move;
 
 /**
  * Represents a player in the game of Three Trios.
@@ -15,6 +15,6 @@ public interface Player {
    * @param model the model of the game
    * @return a Posn with fields for row and column
    */
-  Posn play(ThreeTriosModel model);
+  Move play(ThreeTriosModel model);
   PlayerColor getPlayerColor();
 }

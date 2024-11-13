@@ -2,9 +2,9 @@ package controller.player;
 
 import model.PlayerColor;
 import model.ThreeTriosModel;
-import strategy.Posn;
+import strategy.Move;
 import strategy.PromptUser;
-import strategy.RowColStrategy;
+import strategy.GridMoveStrategy;
 
 /**
  * Represents a human player in the game of Three Trios.
@@ -12,7 +12,7 @@ import strategy.RowColStrategy;
  */
 public class HumanPlayer implements Player {
   private final PlayerColor color;
-  private RowColStrategy strategy;
+  private GridMoveStrategy strategy;
 
   /**
    * Constructs a HumanPlayer with the given color.
@@ -24,8 +24,8 @@ public class HumanPlayer implements Player {
   }
 
   @Override
-  public Posn play(ThreeTriosModel model) {
-    return strategy.choosePosn(model);
+  public Move play(ThreeTriosModel model) {
+    return strategy.chooseMove(model);
   }
 
   @Override
