@@ -8,6 +8,8 @@ import java.util.Random;
 /**
  * A model representing the game of Three Trios. This model manages the game state,
  * player actions, the game grid, and the core logic for the placing and battle phases.
+ * All row and col values representing positions on the grid are 0-indexed, with the position
+ * (0, 0) being the uppermost leftmost cell.
  *
  * <p>INVARIANT: Each card name within the game is unique.</p>
  */
@@ -179,8 +181,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     int[][] directions = {
             {-1, 0}, // North
             {1, 0},  // South
-            {0, 1},  // West
-            {0, -1}  // East
+            {0, -1},  // West
+            {0, 1}  // East
     };
 
     CardValue[] placedCardValues = {placedCard.north, placedCard.south,

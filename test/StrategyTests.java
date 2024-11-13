@@ -15,12 +15,14 @@ import java.util.Scanner;
 import mocks.LiarFlipsModelMock;
 import mocks.LogCellsInspectedModelMock;
 import mocks.ZeroFlipsModelMock;
+import model.PlayerColor;
 import model.ThreeTriosModel;
 import model.ClassicThreeTriosModel;
 import controller.ConfigReader;
 import strategy.MostFlips;
 import strategy.Move;
 import strategy.PlayToCorner;
+import strategy.UpperMostLeftMost;
 import view.ClassicThreeTriosTextView;
 import view.ThreeTriosView;
 
@@ -32,6 +34,7 @@ public class StrategyTests {
   private ThreeTriosModel modelAllOccupiable;
   private MostFlips mostFlipsStrat;
   private PlayToCorner cornerStrat;
+  private UpperMostLeftMost upperLeftStrat;
   private File gridConfig3By3;
   private File cardDatabaseTenCards;
 
@@ -53,6 +56,7 @@ public class StrategyTests {
             ConfigReader.readCardDatabase(cardDatabaseSevenCards), new Random(2));
     mostFlipsStrat = new MostFlips();
     cornerStrat = new PlayToCorner();
+    upperLeftStrat = new UpperMostLeftMost();
 
   }
 
@@ -88,34 +92,6 @@ public class StrategyTests {
         checkMove(mock, move, 0, row, col);
       }
     }
-  }
-
-  @Test
-  public void ensureMostFlipsChecksAllCells() {
-    ThreeTriosModel mock = new LogCellsInspectedModelMock(
-            ConfigReader.readGridConfig(gridConfig3By3),
-            ConfigReader.readCardDatabase(cardDatabaseTenCards));
-    List<String> logs = new ArrayList<String>();
-    String directory = "docs" + File.separator + "strategy-transcript";
-    try (FileWriter writer = new FileWriter(directory)) {
-      // Clears transcript
-    } catch (IOException e) {
-      System.err.println("Failed to clear file: " + e.getMessage());
-    }
-    mostFlipsStrat.chooseMove(mock);
-    try (Scanner scanner = new Scanner(new File(directory))) {
-      while (scanner.hasNextLine()) {
-        logs.add(scanner.nextLine());
-      }
-    } catch (FileNotFoundException e) {
-      Assert.fail();
-    }
-    Assert.assertTrue(logs.containsAll(new ArrayList<String>(
-            Arrays.asList("Cell inspected: 0 0", "Cell inspected: 0 1",
-                    "Cell inspected: 0 2", "Cell inspected: 1 0",
-                    "Cell inspected: 1 1", "Cell inspected: 1 2",
-                    "Cell inspected: 2 0", "Cell inspected: 2 1",
-                    "Cell inspected: 2 2"))));
   }
 
   private void checkMove(ThreeTriosModel mock, Move move, int cardIdx, int row, int col) {
@@ -175,22 +151,55 @@ public class StrategyTests {
 
   @Test
   public void playToCornerChoosesHardestCardToFlip() {
-    //TODO: Finish this
+    Assert.assertEquals(2, cornerStrat.chooseMove(modelAllOccupiable).cardIdxInHand);
   }
 
   @Test
-  public void playToCornerDefaultsToFirstCard() {
-    //TODO: Finish this - will require a mock
+  public void upperMostLeftMostChecksAllCells() {
+    ThreeTriosModel mock = new LogCellsInspectedModelMock(
+            ConfigReader.readGridConfig(gridConfig3By3),
+            ConfigReader.readCardDatabase(cardDatabaseTenCards));
+    List<String> logs = new ArrayList<String>();
+    String directory = "docs" + File.separator + "strategy-transcript";
+    try (FileWriter writer = new FileWriter(directory)) {
+      // Clears transcript
+    } catch (IOException e) {
+      System.err.println("Failed to clear file: " + e.getMessage());
+    }
+    upperLeftStrat.chooseMove(mock);
+    try (Scanner scanner = new Scanner(new File(directory))) {
+      while (scanner.hasNextLine()) {
+        logs.add(scanner.nextLine());
+      }
+    } catch (FileNotFoundException e) {
+      Assert.fail();
+    }
+    Assert.assertTrue(logs.containsAll(new ArrayList<String>(
+            Arrays.asList("Cell inspected: 0 0", "Cell inspected: 0 1",
+                    "Cell inspected: 0 2", "Cell inspected: 1 0",
+                    "Cell inspected: 1 1", "Cell inspected: 1 2",
+                    "Cell inspected: 2 0", "Cell inspected: 2 1",
+                    "Cell inspected: 2 2"))));
   }
 
-  // Temporary function - very helpful
-  private void printGameState(ThreeTriosModel model) {
-    ThreeTriosView view = new ClassicThreeTriosTextView(model, System.out);
-    System.out.println(view);
+  @Test
+  public void upperMostLeftMostNoCardsOnGrid() {
+    Move suspectedMove = upperLeftStrat.chooseMove(modelAllOccupiable);
+    Assert.assertEquals(0, suspectedMove.cardIdxInHand);
+    Assert.assertEquals(0, suspectedMove.row);
+    Assert.assertEquals(0, suspectedMove.col);
   }
 
-  //TODO: Test UpperMostLeftMost
-
-  //TODO: Test PromptUser
+  @Test
+  public void upperMostLeftMostMidGame() {
+    modelAllOccupiable.playToGrid(0, 0, 0);
+    modelAllOccupiable.playToGrid(0, 1, 0);
+    modelAllOccupiable.playToGrid(0, 1, 1);
+    modelAllOccupiable.playToGrid(0, 0, 1);
+    Move suspectedMove = upperLeftStrat.chooseMove(modelAllOccupiable);
+    Assert.assertEquals(0, suspectedMove.cardIdxInHand);
+    Assert.assertEquals(0, suspectedMove.row);
+    Assert.assertEquals(2, suspectedMove.col);
+  }
 
 }

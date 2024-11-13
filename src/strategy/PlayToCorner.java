@@ -5,6 +5,11 @@ import java.util.List;
 import model.GameCard;
 import model.ThreeTriosModel;
 
+/**
+ * A Strategy for selecting the first open corner and then determining which card
+ * is hardest to flip in that corner. Corners are evaluated in this order:
+ * top-left, top-right, bottom-left, bottom-right
+ */
 public class PlayToCorner implements GridMoveStrategy {
 
   @Override
@@ -25,12 +30,14 @@ public class PlayToCorner implements GridMoveStrategy {
   }
 
   private Move pickCard(int row, int col, ThreeTriosModel model, String corner) {
-    int lowestCombinedVal = 20;
+    int highestCombinedVal = 0;
     int bestCardIdx = 0;
     List<GameCard> hand = model.getPlayerHand(model.getCurrentPlayer());
     for (int cardIdx = 0; cardIdx < hand.size(); cardIdx++) {
-      if (addVals(hand.get(cardIdx), corner) < lowestCombinedVal) {
-        lowestCombinedVal = addVals(hand.get(cardIdx), corner);
+      System.out.println("Card + val: " + cardIdx + " " + addVals(hand.get(cardIdx), corner));
+      if (addVals(hand.get(cardIdx), corner) > highestCombinedVal) {
+        System.out.println("Changed highestVal to: " + addVals(hand.get(cardIdx), corner));
+        highestCombinedVal = addVals(hand.get(cardIdx), corner);
         bestCardIdx = cardIdx;
       }
     }
@@ -40,6 +47,7 @@ public class PlayToCorner implements GridMoveStrategy {
   private int addVals(GameCard card, String corner) {
     switch(corner) {
       case "top-left":
+        System.out.println("Card vals, east then south: " + card.east.getValue() + " " + card.south.getValue());
         return card.east.getValue() + card.south.getValue();
       case "top-right":
         return card.west.getValue() + card.south.getValue();

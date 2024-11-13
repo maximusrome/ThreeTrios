@@ -167,7 +167,7 @@ public class ModelInterfaceTests {
     lengthyGame.playToGrid(0, 0, 2);
     lengthyGame.playToGrid( 0, 2, 0);
     lengthyGame.playToGrid(0, 1, 0);
-    Assert.assertNull(lengthyGame.winningPlayer());
+    Assert.assertEquals(PlayerColor.BLUE, lengthyGame.winningPlayer());
   }
 
   @Test
@@ -286,8 +286,7 @@ public class ModelInterfaceTests {
     largeGame.playToGrid(0, 1, 1);
     largeGame.playToGrid( 3, 2, 2);
     largeGame.playToGrid(2, 1, 2);
-    largeGame.playToGrid( 1, 2, 1);
-    Assert.assertEquals(3, largeGame.howManyFlips(0, 0, 2));
+    Assert.assertEquals(2, largeGame.howManyFlips(0, 0, 2));
   }
 
   @Test

@@ -19,7 +19,7 @@ public class LogCellsInspectedModelMock extends ClassicThreeTriosModel {
   }
 
   @Override
-  public int howManyFlips(int cardIdxInHand, int row, int col) {
+  public boolean isValidMove(int cardIdxInHand, int row, int col) {
     StringBuilder transcript = new StringBuilder();
     transcript.append("Cell inspected: " + row + " " + col);
     String directory = "docs" + File.separator + "strategy-transcript";
@@ -28,7 +28,11 @@ public class LogCellsInspectedModelMock extends ClassicThreeTriosModel {
     } catch (IOException e) {
       System.err.println("Failed to write transcript: " + e.getMessage());
     }
-    return 0;
+    if (row == 2 && col == 2) {
+      return true;
+    } else {
+      return false;
+    }
   }
 
 }
