@@ -3,7 +3,6 @@ package view;
 import javax.swing.*;
 import java.awt.*;
 import model.PlayerColor;
-import model.ReadOnlyThreeTriosModel;
 import model.ThreeTriosModel;
 
 public class ClassicThreeTriosGUI extends JFrame {
@@ -17,8 +16,8 @@ public class ClassicThreeTriosGUI extends JFrame {
     this.model = model;
 
     // Create the components
-    player1Hand = new HandPanel(new Color(255,170,173,255), this);
-    player2Hand = new HandPanel(new Color(72,172,255,255), this);
+    player1Hand = new HandPanel(new Color(255, 170, 173, 255), this);
+    player2Hand = new HandPanel(new Color(72, 172, 255, 255), this);
     gameGrid = new GridPanel(model, this);
 
     // Set initial title to show current player
@@ -35,10 +34,27 @@ public class ClassicThreeTriosGUI extends JFrame {
   private void setupLayout() {
     setLayout(new BorderLayout());
 
-    // Add player hand panels
-    add(player1Hand, BorderLayout.WEST);
+    // Create white spacer panels
+    JPanel leftSpacer = new JPanel();
+    leftSpacer.setBackground(Color.WHITE);
+    leftSpacer.setPreferredSize(new Dimension(15, 0)); // Width of 15 pixels for the left spacer
+
+    JPanel rightSpacer = new JPanel();
+    rightSpacer.setBackground(Color.WHITE);
+    rightSpacer.setPreferredSize(new Dimension(15, 0)); // Width of 15 pixels for the right spacer
+
+    // Add the components to the frame with spacers between hand panels and grid
+    JPanel westPanel = new JPanel(new BorderLayout());
+    westPanel.add(player1Hand, BorderLayout.WEST);
+    westPanel.add(leftSpacer, BorderLayout.EAST);
+
+    JPanel eastPanel = new JPanel(new BorderLayout());
+    eastPanel.add(rightSpacer, BorderLayout.WEST);
+    eastPanel.add(player2Hand, BorderLayout.EAST);
+
+    add(westPanel, BorderLayout.WEST);
     add(gameGrid, BorderLayout.CENTER);
-    add(player2Hand, BorderLayout.EAST);
+    add(eastPanel, BorderLayout.EAST);
   }
 
   public void updateUI() {
