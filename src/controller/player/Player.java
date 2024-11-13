@@ -11,10 +11,11 @@ import strategy.Move;
 public interface Player {
 
   /**
-   * Determines the row and column for the player to play
+   * Determines the row and column for the player to play.
    * @param model the model of the game
    * @return a Posn with fields for row and column
    */
   Move play(ThreeTriosModel model);
+
   PlayerColor getPlayerColor();
 }

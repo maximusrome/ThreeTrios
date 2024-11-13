@@ -27,8 +27,8 @@ public class ConfigReader {
    * With both ROWS and COLS being integers >= 1, and each row being a string of consecutive 'X's
    * and 'C's, with 'X's representing holes in the grid, and 'C's representing occupiable cells.
    *
-   * @param gridConfig
-   * @return
+   * @param gridConfig the file containing the grid config details
+   * @return the 2d array of cell-types representing the grid
    */
   public static CellType[][] readGridConfig(File gridConfig) {
     try (Scanner scanner = new Scanner(gridConfig)) {

@@ -34,9 +34,7 @@ public class PlayToCorner implements GridMoveStrategy {
     int bestCardIdx = 0;
     List<GameCard> hand = model.getPlayerHand(model.getCurrentPlayer());
     for (int cardIdx = 0; cardIdx < hand.size(); cardIdx++) {
-      System.out.println("Card + val: " + cardIdx + " " + addVals(hand.get(cardIdx), corner));
       if (addVals(hand.get(cardIdx), corner) > highestCombinedVal) {
-        System.out.println("Changed highestVal to: " + addVals(hand.get(cardIdx), corner));
         highestCombinedVal = addVals(hand.get(cardIdx), corner);
         bestCardIdx = cardIdx;
       }
@@ -45,9 +43,8 @@ public class PlayToCorner implements GridMoveStrategy {
   }
 
   private int addVals(GameCard card, String corner) {
-    switch(corner) {
+    switch (corner) {
       case "top-left":
-        System.out.println("Card vals, east then south: " + card.east.getValue() + " " + card.south.getValue());
         return card.east.getValue() + card.south.getValue();
       case "top-right":
         return card.west.getValue() + card.south.getValue();

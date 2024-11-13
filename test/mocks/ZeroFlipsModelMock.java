@@ -1,4 +1,5 @@
 package mocks;
+
 import java.io.File;
 import java.util.List;
 
@@ -12,7 +13,7 @@ import model.ThreeTriosModel;
  * calls playToGrid on an adjacent model to keep track of which moves have already been made.
  */
 public class ZeroFlipsModelMock extends ClassicThreeTriosModel {
-  private File gridConfig3By3 = new File("docs" +File.separator +
+  private File gridConfig3By3 = new File("docs" + File.separator +
           "grid-all-occupiable");
   private File cardDatabaseTenCards = new File("docs" + File.separator +
           "card-database-ten-cards");

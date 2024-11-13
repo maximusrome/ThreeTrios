@@ -1,15 +1,12 @@
 package model;
 
-import java.awt.*;
+import java.awt.Color;
 
+/**
+ * Possible values for the color of a player.
+ */
 public enum PlayerColor {
-  RED(Color.RED),
-  BLUE(Color.BLUE);
-
-  private final Color color;
-
-  PlayerColor(Color color) {
-    this.color = color;
-  }
+  RED,
+  BLUE;
 
 }

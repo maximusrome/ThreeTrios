@@ -3,7 +3,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.Random;
 
 import model.CardValue;
@@ -11,8 +10,6 @@ import model.ClassicThreeTriosModel;
 import model.PlayerColor;
 import model.ThreeTriosModel;
 import controller.ConfigReader;
-import view.ClassicThreeTriosTextView;
-import view.ThreeTriosView;
 
 /**
  * Tests for behaviors of the ThreeTriosModel interface.

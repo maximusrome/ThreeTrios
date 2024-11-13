@@ -1,7 +1,7 @@
 package model;
 
 /**
- * Represents whether a hole is occupiable or not
+ * Represents whether a hole is occupiable or not.
  */
 public enum CellType {
   HOLE,

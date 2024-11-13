@@ -15,7 +15,6 @@ import java.util.Scanner;
 import mocks.LiarFlipsModelMock;
 import mocks.LogCellsInspectedModelMock;
 import mocks.ZeroFlipsModelMock;
-import model.PlayerColor;
 import model.ThreeTriosModel;
 import model.ClassicThreeTriosModel;
 import controller.ConfigReader;
@@ -23,8 +22,6 @@ import strategy.MostFlips;
 import strategy.Move;
 import strategy.PlayToCorner;
 import strategy.UpperMostLeftMost;
-import view.ClassicThreeTriosTextView;
-import view.ThreeTriosView;
 
 /**
  * Tests for behaviors of the ThreeTriosModel interface.
@@ -86,6 +83,7 @@ public class StrategyTests {
     ThreeTriosModel mock = new ZeroFlipsModelMock(
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabaseTenCards));
+    Assert.assertNull(mock.getCardAt(0, 0));
     Move move = new Move(0, 0, 0);
     for (int row = 0; row < mock.getNumGridRows(); row++) {
       for (int col = 0; col < mock.getNumGridCols(); col++) {

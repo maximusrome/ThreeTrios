@@ -35,7 +35,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
    * @throws IllegalArgumentException if the given grid or cards is null
    * @throws IllegalArgumentException if the given list of cards is not formatted properly
    * @throws IllegalArgumentException if the number of cards in the given list
-   *    is less than the number of occupiable cells in the grid + 1
+   *              is less than the number of occupiable cells in the grid + 1
    */
   public ClassicThreeTriosModel(CellType[][] gridCells, List<String> cards) {
     this(gridCells, cards, null);
@@ -47,15 +47,15 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
    * This constructor allows control over random events in the game, useful for testing.
    * @param gridCells a 2-d array of cell types that will be used to construct the grid
    * @param cards the list of cards used to populate the players' hands:
-   *    *         Each String in the list must follow the following format:<br>
-   *    *         CARD_NAME NORTH SOUTH EAST WEST<br>
-   *    *         With CARD_NAME being a unique String, and NORTH, SOUTH, EAST, and WEST,
-   *    *         being any integer 1-9 inclusive, or the letter "A"
+   *              Each String in the list must follow the following format:<br>
+   *              CARD_NAME NORTH SOUTH EAST WEST<br>
+   *              With CARD_NAME being a unique String, and NORTH, SOUTH, EAST, and WEST,
+   *              being any integer 1-9 inclusive, or the letter "A"
    * @param rand the Random instance to be used for random events in the game
    * @throws IllegalArgumentException if the given grid or cards is null
    * @throws IllegalArgumentException if the given list of cards is not formatted properly
    * @throws IllegalArgumentException if the number of cards in the given list
-   *    is less than the number of occupiable cells in the grid + 1
+   *              is less than the number of occupiable cells in the grid + 1
    */
   public ClassicThreeTriosModel(CellType[][] gridCells, List<String> cards, Random rand) {
 
@@ -145,14 +145,14 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   private int playToGridHelp(GameGrid gridToPlay, List<GameCard> currentPlayerHand,
                              List<GameCard> currentPlayerCardsOnGrid,
                              List<GameCard> opponentCardsOnGrid,
-                             int CardIdxInHand, int row, int col) {
+                             int cardIdxInHand, int row, int col) {
     // Remove card from player hand and add it to the grid.
     GameCard chosenCard;
     try {
-      chosenCard = currentPlayerHand.remove(CardIdxInHand);
+      chosenCard = currentPlayerHand.remove(cardIdxInHand);
     } catch (IndexOutOfBoundsException e) {
-      throw new IllegalArgumentException("The given cardIdxInHand must map to a card in the " +
-              "current player's hand");
+      throw new IllegalArgumentException("The given cardIdxInHand must map to a card in the "
+              + "current player's hand");
     }
     currentPlayerCardsOnGrid.add(chosenCard);
 
@@ -167,8 +167,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     }
 
     // Handle the battle phase
-    return handleBattle(gridToPlay, currentPlayerHand, currentPlayerCardsOnGrid, opponentCardsOnGrid,
-            chosenCard, row, col);
+    return handleBattle(gridToPlay, currentPlayerHand, currentPlayerCardsOnGrid,
+            opponentCardsOnGrid, chosenCard, row, col);
   }
 
   // Handles the battle phase and combo step
@@ -186,7 +186,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     };
 
     CardValue[] placedCardValues = {placedCard.north, placedCard.south,
-            placedCard.west, placedCard.east};
+                                    placedCard.west, placedCard.east};
 
     for (int i = 0; i < directions.length; i++) {
       int newRow = row + directions[i][0];
