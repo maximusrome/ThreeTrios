@@ -25,8 +25,7 @@ public class GridPanel extends JPanel {
         int row = e.getY() / cellHeight;
         int col = e.getX() / cellWidth;
         System.out.println("Selected cell: (" + row + ", " + col + ")");
-
-        gui.playSelectedCardOnGrid(row, col); // Attempt to play card on the grid
+        gui.playSelectedCardOnGrid(row, col);
         repaint();
       }
     });
@@ -39,7 +38,6 @@ public class GridPanel extends JPanel {
   @Override
   protected void paintComponent(Graphics g) {
     super.paintComponent(g);
-
     int rows = model.getNumGridRows();
     int cols = model.getNumGridCols();
     int cellWidth = getWidth() / cols;
@@ -50,23 +48,23 @@ public class GridPanel extends JPanel {
         int x = col * cellWidth;
         int y = row * cellHeight;
 
-        if (model.isHole(row, col)) {
-          g.setColor(Color.LIGHT_GRAY);
-        } else {
-          g.setColor(new Color(213,199,0,255));
-        }
+        // Draw the background and grid cell borders
+        g.setColor(model.isHole(row, col) ? Color.LIGHT_GRAY : new Color(213, 199, 0, 255));
         g.fillRect(x, y, cellWidth, cellHeight);
-
         g.setColor(Color.BLACK);
         g.drawRect(x, y, cellWidth, cellHeight);
 
         GameCard card = model.getCardAt(row, col);
         if (card != null) {
-          Color ownerColor = model.cardOwner(card) == PlayerColor.RED ? new Color(255,170,173,255) : new Color(72,172,255,255);
-          CardPanel cardPanel = new CardPanel(card, ownerColor);
-          cardPanel.setBounds(x, y, cellWidth, cellHeight);
+          // Simplify card rendering directly within GridPanel
+          g.setColor(model.cardOwner(card) == PlayerColor.RED ? new Color(255,170,173,255) : new Color(72,172,255,255));
+          g.fillRect(x, y, cellWidth, cellHeight);
 
-          cardPanel.paint(g.create(x, y, cellWidth, cellHeight));
+          g.setColor(Color.BLACK);
+          g.drawString(card.north.getAbbrev(), x + cellWidth / 2, y + cellHeight / 4); // Example position adjustments
+          g.drawString(card.south.getAbbrev(), x + cellWidth / 2, y + 3 * cellHeight / 4);
+          g.drawString(card.west.getAbbrev(), x + cellWidth / 4, y + cellHeight / 2);
+          g.drawString(card.east.getAbbrev(), x + 3 * cellWidth / 4, y + cellHeight / 2);
         }
       }
     }
