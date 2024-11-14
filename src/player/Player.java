@@ -1,6 +1,5 @@
-package controller.player;
+package player;
 
-import model.PlayerColor;
 import model.ThreeTriosModel;
 import strategy.Move;
 
@@ -17,5 +16,4 @@ public interface Player {
    */
   Move play(ThreeTriosModel model);
 
-  PlayerColor getPlayerColor();
 }
