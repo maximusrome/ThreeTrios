@@ -6,7 +6,7 @@ ownership of their opponent's cards. The goal of the game is to end with the mos
 total, including both in hand and on board, when the grid has been entirely filled.
 
 # Quick Start
-Starting up the game is as easy as opening the jar file!
+To start this game, ensure that all the project files here are contained within a singular folder. Then open a command-prompt/terminal and navigate to this folder. Type java -jar threetrios.jar and press ENTER. That's it!
 If you'd prefer to run the game in an IDE, here is a main method to get you started:
 
 public static void main(String[] args) {
@@ -68,7 +68,7 @@ There are three important folders:
 In part 2 of this assignment, we've made several changes to the model:
 - Added an isValidMove observation to determine whether a given move is valid.
 - Added the howManyFlips observation to determine how many cards the current player can flip with the given move.
-- Moved the ConfigReader class out of the model and into the controller.
+- Moved the ConfigReader class out of the model and into the controller where it belongs.
 - Moving the ConfigReader class meant that we also had to change the parameters of the ClassicThreeTriosModel constructor. It now takes a 2d array of CellTypes and a list of Strings as opposed to two files.
-- Removed fields like playerHand, playerCardsOnGrid from the player class and created fields in the model to hold that information instead.
+- Removed fields like playerHand, playerCardsOnGrid from the player class and created fields in the model to hold that information instead. 
 - The Player class was moved from the model to its own package outside the MVC. We imagine using this player class in the future to implement computer vs human players.
