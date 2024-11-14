@@ -30,6 +30,7 @@ public class ConfigReader {
    * @param gridConfig the file containing the grid config details
    * @return the 2d array of cell-types representing the grid
    */
+
   public static CellType[][] readGridConfig(File gridConfig) {
     try (Scanner scanner = new Scanner(gridConfig)) {
       // Get number of rows and columns from the file

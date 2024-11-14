@@ -9,15 +9,15 @@ total, including both in hand and on board, when the grid has been entirely fill
 To start this game, ensure that all the project files here are contained within a singular folder. Then open a command-prompt/terminal and navigate to this folder. Type java -jar threetrios.jar and press ENTER. That's it!
 If you'd prefer to run the game in an IDE, here is a main method to get you started:
 
-public static void main(String[] args) {
-File gridConfig5By5 = new File("docs" + File.separator +
-"grid-five-by-five");
-File cardDatabase18Cards = new File("docs" + File.separator +
-"card-database-eighteen-cards");
-ClassicThreeTriosModel model = new ClassicThreeTriosModel(
-ConfigReader.readGridConfig(gridConfig5By5),
-ConfigReader.readCardDatabase(cardDatabase18Cards));
-ClassicThreeTriosGUI gui = new ClassicThreeTriosGUI(model);
+public static void main(String[] args) {<br>
+File gridConfig5By5 = new File("docs" + File.separator +<br>
+"grid-five-by-five");<br>
+File cardDatabase18Cards = new File("docs" + File.separator +<br>
+"card-database-eighteen-cards");<br>
+ClassicThreeTriosModel model = new ClassicThreeTriosModel(<br>
+ConfigReader.readGridConfig(gridConfig5By5),<br>
+ConfigReader.readCardDatabase(cardDatabase18Cards));<br>
+ClassicThreeTriosGUI gui = new ClassicThreeTriosGUI(model);<br>
 gui.setVisible(true);
 }
 
