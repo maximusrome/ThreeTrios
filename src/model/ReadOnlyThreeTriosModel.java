@@ -24,7 +24,7 @@ public interface ReadOnlyThreeTriosModel {
    * Returns a copy of the given players hand in the game.
    * @param color the color associated with the player whose hand is to be copied
    * @return a new list containing the cards in the given player's
-   *     hand in the same order as in the current state of the game.
+   *          hand in the same order as in the current state of the game.
    * @throws IllegalArgumentException if color is null
    */
   List<GameCard> getPlayerHand(PlayerColor color);
@@ -59,7 +59,7 @@ public interface ReadOnlyThreeTriosModel {
    * @param card the player's card
    * @return the color of the player
    * @throws IllegalArgumentException if the given card is null or is not in either
-   *     of the players hands or not on the grid (meaning the card is not a part of the game)
+   *          of the players hands or not on the grid (meaning the card is not a part of the game)
    */
   PlayerColor cardOwner(GameCard card);
 
@@ -69,7 +69,7 @@ public interface ReadOnlyThreeTriosModel {
    * @param col the row of the column
    * @return true if the cell is a hole, false if not
    * @throws IllegalArgumentException if the given row and col do not correspond
-   *    to a cell in the grid
+   *          to a cell in the grid
    */
   boolean isHole(int row, int col);
 
@@ -85,7 +85,7 @@ public interface ReadOnlyThreeTriosModel {
    * @throws IllegalArgumentException if row is < 0 or >= to the number of rows in the game grid
    * @throws IllegalArgumentException if col is < 0 or >= to the number of columns in the game grid
    * @throws IllegalStateException if the cell referred to by row and col is already
-   *    occupied by a card or is a hole
+   *          occupied by a card or is a hole
    */
   int howManyFlips(int cardIdxInHand, int row, int col);
 

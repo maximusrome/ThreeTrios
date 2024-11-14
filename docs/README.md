@@ -6,7 +6,8 @@ ownership of their opponent's cards. The goal of the game is to end with the mos
 total, including both in hand and on board, when the grid has been entirely filled.
 
 # Quick Start
-Here is a main method to get you started:
+Starting up the game is as easy as opening the jar file!
+If you'd prefer to run the game in an IDE, here is a main method to get you started:
 
 public static void main(String[] args) {
 File gridConfig5By5 = new File("docs" + File.separator +

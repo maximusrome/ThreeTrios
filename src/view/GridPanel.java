@@ -1,8 +1,10 @@
 package view;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 import javax.swing.border.LineBorder;
-import java.awt.*;
+
+import java.awt.Color;
+import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -10,14 +12,19 @@ import model.GameCard;
 import model.PlayerColor;
 import model.ReadOnlyThreeTriosModel;
 
+/**
+ * Graphical representation of the grid in a game of ThreeTrios.
+ */
 public class GridPanel extends JPanel {
   private final ReadOnlyThreeTriosModel model;
-  private final ClassicThreeTriosGUI gui;
 
-  public GridPanel(ReadOnlyThreeTriosModel model, ClassicThreeTriosGUI gui) {
+  /**
+   * Produces a GridPanel with the given model.
+   * @param model the model that will be represented by the GridPanel
+   */
+  public GridPanel(ReadOnlyThreeTriosModel model) {
     this.model = model;
-    this.gui = gui;
-    setLayout(new GridLayout(model.getNumGridRows(), model.getNumGridCols())); // Grid layout for consistent cell size
+    setLayout(new GridLayout(model.getNumGridRows(), model.getNumGridCols()));
     setBackground(Color.LIGHT_GRAY);
 
     addMouseListener(new MouseAdapter() {
@@ -28,7 +35,6 @@ public class GridPanel extends JPanel {
         int row = e.getY() / cellHeight;
         int col = e.getX() / cellWidth;
         System.out.println("Selected cell: (" + row + ", " + col + ")");
-        gui.playSelectedCardOnGrid(row, col);
         repaint();
       }
     });
@@ -37,6 +43,9 @@ public class GridPanel extends JPanel {
     updateGrid();
   }
 
+  /**
+   * Refreshes the grid.
+   */
   public void updateGrid() {
     removeAll(); // Clear any existing components to refresh the grid
 
@@ -56,7 +65,8 @@ public class GridPanel extends JPanel {
         } else {
           if (card != null) {
             // Create a CardPanel for the card, matching styling with the hand
-            Color ownerColor = model.cardOwner(card) == PlayerColor.RED ? new Color(255, 170, 173) : new Color(72, 172, 255);
+            Color ownerColor = model.cardOwner(card)
+                    == PlayerColor.RED ? new Color(255, 170, 173) : new Color(72, 172, 255);
             cell = new CardPanel(card, ownerColor); // Use CardPanel for occupied cells
           } else {
             // Empty occupiable cell with grid background color

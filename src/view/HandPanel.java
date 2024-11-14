@@ -1,21 +1,29 @@
 package view;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JPanel;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
 import model.GameCard;
 
+/**
+ * A graphical representation of a player's hand in a game of ThreeTrios.
+ */
 public class HandPanel extends JPanel {
   private List<GameCard> hand;
   private int selectedCardIndex = -1;
   private final Color panelColor;
-  private final ClassicThreeTriosGUI gui;
 
+  /**
+   * Constructs a HandPanel with the given color and gui to reference.
+   * @param panelColor the color of the player's cards
+   * @param gui the referenced gui
+   */
   public HandPanel(Color panelColor, ClassicThreeTriosGUI gui) {
     this.panelColor = panelColor;
-    this.gui = gui;
     setPreferredSize(new Dimension(150, 0));
     setBackground(panelColor);
     setLayout(new GridLayout(0, 1, 0, 0));
@@ -23,7 +31,9 @@ public class HandPanel extends JPanel {
     addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
-        if (hand == null || hand.isEmpty()) return;
+        if (hand == null || hand.isEmpty()) {
+          return;
+        }
 
         int cardHeight = getHeight() / hand.size();
         int clickedIndex = e.getY() / cardHeight;
@@ -38,6 +48,10 @@ public class HandPanel extends JPanel {
     });
   }
 
+  /**
+   * Creates CardPanels to occupy this panel, each representing a card in the player's hand.
+   * @param hand the player's hand to be represented
+   */
   public void setHand(List<GameCard> hand) {
     this.hand = hand;
     selectedCardIndex = -1;

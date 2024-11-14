@@ -10,7 +10,7 @@ import model.ClassicThreeTriosModel;
 
 /**
  * A mock ThreeTrios model that keeps a log (by printing to console) of all cells that were
- * inspected using the howManyFlips method
+ * inspected using the howManyFlips method.
  */
 public class LogCellsInspectedModelMock extends ClassicThreeTriosModel {
 
@@ -28,11 +28,7 @@ public class LogCellsInspectedModelMock extends ClassicThreeTriosModel {
     } catch (IOException e) {
       System.err.println("Failed to write transcript: " + e.getMessage());
     }
-    if (row == 2 && col == 2) {
-      return true;
-    } else {
-      return false;
-    }
+    return (row == 2 && col == 2);
   }
 
 }

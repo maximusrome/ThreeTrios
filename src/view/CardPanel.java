@@ -1,9 +1,20 @@
 package view;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.FontMetrics;
+import java.awt.BasicStroke;
+
+import javax.swing.JPanel;
+
 import model.GameCard;
 
+/**
+ * A graphical representation of a card in the game of ThreeTrios.
+ */
 public class CardPanel extends JPanel {
   private final GameCard card;
   private final Color ownerColor;
@@ -41,9 +52,12 @@ public class CardPanel extends JPanel {
 
     // Draw each abbreviation in its grid-like position
     FontMetrics metrics = g2d.getFontMetrics(CARD_FONT);
-    g2d.drawString(card.north.getAbbrev(), centerX - metrics.stringWidth(card.north.getAbbrev()) / 2, centerY - metrics.getHeight()); // North
-    g2d.drawString(card.south.getAbbrev(), centerX - metrics.stringWidth(card.south.getAbbrev()) / 2, centerY + metrics.getHeight()); // South
-    g2d.drawString(card.west.getAbbrev(), centerX - (metrics.stringWidth(card.west.getAbbrev()) + 20), centerY + metrics.getHeight() / 4); // West
+    g2d.drawString(card.north.getAbbrev(), centerX - metrics.stringWidth(
+            card.north.getAbbrev()) / 2, centerY - metrics.getHeight()); // North
+    g2d.drawString(card.south.getAbbrev(), centerX - metrics.stringWidth(
+            card.south.getAbbrev()) / 2, centerY + metrics.getHeight()); // South
+    g2d.drawString(card.west.getAbbrev(), centerX - (metrics.stringWidth(
+            card.west.getAbbrev()) + 20), centerY + metrics.getHeight() / 4); // West
     g2d.drawString(card.east.getAbbrev(), centerX + 20, centerY + metrics.getHeight() / 4); // East
 
     // Draw a thin black border around the card

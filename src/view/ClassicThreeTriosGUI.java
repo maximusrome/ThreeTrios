@@ -1,24 +1,35 @@
 package view;
 
-import javax.swing.*;
-import java.awt.*;
-import model.PlayerColor;
-import model.ThreeTriosModel;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+
+import model.PlayerColor;
+import model.ReadOnlyThreeTriosModel;
+
+/**
+ * Represents a Graphical user interface for a classic game of ThreeTrios.
+ */
 public class ClassicThreeTriosGUI extends JFrame {
-  private final ThreeTriosModel model;
+  private final ReadOnlyThreeTriosModel model;
   private final HandPanel player1Hand;
   private final HandPanel player2Hand;
   private final GridPanel gameGrid;
-  private int selectedCardIndex = -1; // Track selected card index
 
-  public ClassicThreeTriosGUI(ThreeTriosModel model) {
+  /**
+   * Constructs a GUI with the given ThreeTrios model.
+   * @param model the model represnted by the GUI
+   */
+  public ClassicThreeTriosGUI(ReadOnlyThreeTriosModel model) {
     this.model = model;
 
     // Create the components
     player1Hand = new HandPanel(new Color(255, 170, 173, 255), this);
     player2Hand = new HandPanel(new Color(72, 172, 255, 255), this);
-    gameGrid = new GridPanel(model, this);
+    gameGrid = new GridPanel(model);
 
     // Set initial title to show current player
     updateTitle();
@@ -57,6 +68,9 @@ public class ClassicThreeTriosGUI extends JFrame {
     add(eastPanel, BorderLayout.EAST);
   }
 
+  /**
+   * Refreshes the UI.
+   */
   public void updateUI() {
     // Update player hands
     player1Hand.setHand(model.getPlayerHand(PlayerColor.RED));
@@ -72,28 +86,20 @@ public class ClassicThreeTriosGUI extends JFrame {
     repaint();
   }
 
-  // Method to update the frame title based on the current player
+  /**
+   * Updates the frame title based on the current player.
+   */
   private void updateTitle() {
     PlayerColor currentPlayerColor = model.getCurrentPlayer();
     String playerText = currentPlayerColor == PlayerColor.RED ? "RED" : "BLUE";
     setTitle("Current Player: " + playerText);
   }
 
-  // Method to set the selected card index
+  /**
+   * Sets the selected card index.
+   * @param cardIndex the index in hand of the selected card
+   */
   public void setSelectedCardIndex(int cardIndex) {
-    this.selectedCardIndex = cardIndex;
-  }
-
-  // Method to play the card on the grid if a valid card is selected
-  public void playSelectedCardOnGrid(int row, int col) {
-    if (selectedCardIndex != -1) {
-      if (model.isValidMove(selectedCardIndex, row, col)) {
-        model.playToGrid(selectedCardIndex, row, col);
-        selectedCardIndex = -1; // Reset selection after play
-        updateUI();
-      } else {
-        System.out.println("Invalid move.");
-      }
-    }
+    // Track selected card index
   }
 }

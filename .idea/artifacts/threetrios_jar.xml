@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" build-on-make="true" name="threetrios:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/threetrios_jar</output-path>
+    <root id="archive" name="threetrios.jar">
+      <element id="module-output" name="threetrios" />
+    </root>
+  </artifact>
+</component>
