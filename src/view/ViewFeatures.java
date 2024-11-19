@@ -1,0 +1,20 @@
+package view;
+
+/**
+ * Represents a features interface for the ClassicThreeTriosGUI.
+ */
+public interface ViewFeatures {
+
+  /**
+   * Plays to grid and updates the view accordingly.
+   * @param cardIdxInHand the card played to the grid
+   * @param row the row of the cell that the card is being played to
+   * @param col the column of the cell that the card is being played to
+   */
+  void currentPlayerMakeMove(int cardIdxInHand, int row, int col);
+
+  /**
+   * Exits the game.
+   */
+  void quit();
+}

@@ -2,10 +2,11 @@ package view;
 
 import javax.swing.JPanel;
 import javax.swing.border.LineBorder;
+import javax.swing.event.MouseInputAdapter;
 
 import java.awt.Color;
 import java.awt.GridLayout;
-import java.awt.event.MouseAdapter;
+import java.awt.Point;
 import java.awt.event.MouseEvent;
 
 import model.GameCard;
@@ -15,38 +16,39 @@ import model.ReadOnlyThreeTriosModel;
 /**
  * Graphical representation of the grid in a game of ThreeTrios.
  */
-public class GridPanel extends JPanel {
+class GridPanel extends JPanel {
   private final ReadOnlyThreeTriosModel model;
+  private ViewFeatures featuresListeners;
+  private int selectedCardIdx;
+  public void setFeatureListeners(ViewFeatures features) {
+    this.featuresListeners = features;
+  }
 
   /**
    * Produces a GridPanel with the given model.
    * @param model the model that will be represented by the GridPanel
    */
   public GridPanel(ReadOnlyThreeTriosModel model) {
+    this.selectedCardIdx = -1;
     this.model = model;
     setLayout(new GridLayout(model.getNumGridRows(), model.getNumGridCols()));
     setBackground(Color.LIGHT_GRAY);
-
-    addMouseListener(new MouseAdapter() {
-      @Override
-      public void mouseClicked(MouseEvent e) {
-        int cellWidth = getWidth() / model.getNumGridCols();
-        int cellHeight = getHeight() / model.getNumGridRows();
-        int row = e.getY() / cellHeight;
-        int col = e.getX() / cellWidth;
-        System.out.println("Selected cell: (" + row + ", " + col + ")");
-        repaint();
-      }
-    });
+    MouseEventsListener listener = new MouseEventsListener();
+    this.addMouseListener(listener);
 
     // Initialize the grid
     updateGrid();
+  }
+
+  public void setSelectedCardIdx(int newCardIdx) {
+    selectedCardIdx = newCardIdx;
   }
 
   /**
    * Refreshes the grid.
    */
   public void updateGrid() {
+    selectedCardIdx = -1;
     removeAll(); // Clear any existing components to refresh the grid
 
     int rows = model.getNumGridRows();
@@ -83,5 +85,32 @@ public class GridPanel extends JPanel {
 
     revalidate();
     repaint();
+  }
+
+  private class MouseEventsListener extends MouseInputAdapter {
+
+    // ISSUE: need to get card index from GUI
+    @Override
+    public void mouseClicked(MouseEvent e) {
+      try {
+        int row = getRow(e.getPoint());
+        int col = getCol(e.getPoint());
+        featuresListeners.currentPlayerMakeMove(selectedCardIdx, row, col);
+        System.out.println("Selected cell: " + row + " " + col);
+      } catch (IllegalArgumentException | IllegalStateException ie) {
+      }
+    }
+
+    private int getRow(Point point) {
+      int cellHeight = getHeight() / model.getNumGridRows();
+      double row = point.getY() / cellHeight;
+      return (int) row;
+    }
+
+    private int getCol(Point point) {
+      int cellWidth = getWidth() / model.getNumGridCols();
+      double col = point.getX() / cellWidth;
+      return (int) col;
+    }
   }
 }

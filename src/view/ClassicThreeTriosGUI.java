@@ -13,15 +13,24 @@ import model.ReadOnlyThreeTriosModel;
 /**
  * Represents a Graphical user interface for a classic game of ThreeTrios.
  */
-public class ClassicThreeTriosGUI extends JFrame {
+public class ClassicThreeTriosGUI extends JFrame implements ThreeTriosGUI {
   private final ReadOnlyThreeTriosModel model;
   private final HandPanel player1Hand;
   private final HandPanel player2Hand;
   private final GridPanel gameGrid;
 
+  public void setFeatureListeners(ViewFeatures features) {
+    this.gameGrid.setFeatureListeners(features);
+  }
+
+  @Override
+  public void display(boolean show) {
+    this.setVisible(show);
+  }
+
   /**
    * Constructs a GUI with the given ThreeTrios model.
-   * @param model the model represnted by the GUI
+   * @param model the model represented by the GUI
    */
   public ClassicThreeTriosGUI(ReadOnlyThreeTriosModel model) {
     this.model = model;
@@ -31,15 +40,12 @@ public class ClassicThreeTriosGUI extends JFrame {
     player2Hand = new HandPanel(new Color(72, 172, 255, 255), this);
     gameGrid = new GridPanel(model);
 
-    // Set initial title to show current player
-    updateTitle();
-
     setSize(1000, 800);
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     setupLayout();
 
     // Initialize hands and grid based on model
-    updateUI();
+    refresh();
   }
 
   private void setupLayout() {
@@ -71,10 +77,13 @@ public class ClassicThreeTriosGUI extends JFrame {
   /**
    * Refreshes the UI.
    */
-  public void updateUI() {
+  @Override
+  public void refresh() {
     // Update player hands
-    player1Hand.setHand(model.getPlayerHand(PlayerColor.RED));
-    player2Hand.setHand(model.getPlayerHand(PlayerColor.BLUE));
+    player1Hand.renderHand(model.getPlayerHand(PlayerColor.RED));
+    player2Hand.renderHand(model.getPlayerHand(PlayerColor.BLUE));
+    player1Hand.setCurrentPlayer(model.getCurrentPlayer() == PlayerColor.RED);
+    player2Hand.setCurrentPlayer(model.getCurrentPlayer() == PlayerColor.BLUE);
 
     // Refresh game grid display
     gameGrid.updateGrid();
@@ -86,20 +95,32 @@ public class ClassicThreeTriosGUI extends JFrame {
     repaint();
   }
 
-  /**
-   * Updates the frame title based on the current player.
-   */
+  // Makes the grid panel aware of the currently selected card index,
+  // so that in the case that it detects a grid cell being pressed,
+  // it knows which card to play
+  protected void notifyGridOfSelection() {
+    // Updates the value of the selected card in hand
+    if (model.getCurrentPlayer() == PlayerColor.RED) {
+      gameGrid.setSelectedCardIdx(player1Hand.getSelectedIndex());
+    } else {
+      gameGrid.setSelectedCardIdx(player2Hand.getSelectedIndex());
+    }
+  }
+
+  // Updates the frame title according to the game state
   private void updateTitle() {
     PlayerColor currentPlayerColor = model.getCurrentPlayer();
     String playerText = currentPlayerColor == PlayerColor.RED ? "RED" : "BLUE";
-    setTitle("Current Player: " + playerText);
-  }
-
-  /**
-   * Sets the selected card index.
-   * @param cardIndex the index in hand of the selected card
-   */
-  public void setSelectedCardIndex(int cardIndex) {
-    // Track selected card index
+    if (model.isGameOver()) {
+      PlayerColor winner = model.winningPlayer();
+      if (winner != null) {
+        String winnerText = winner == PlayerColor.RED ? "RED" : "BLUE";
+        setTitle(winnerText + " wins!");
+      } else {
+        setTitle("It's a tie!");
+      }
+    } else {
+      setTitle("Current Player: " + playerText);
+    }
   }
 }

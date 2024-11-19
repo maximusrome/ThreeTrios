@@ -1,5 +1,6 @@
 import java.io.File;
 
+import controller.ClassicThreeTriosController;
 import model.ClassicThreeTriosModel;
 import controller.ConfigReader;
 import view.ClassicThreeTriosGUI;
@@ -22,6 +23,7 @@ public class ThreeTrios {
             ConfigReader.readGridConfig(gridConfig5By5),
             ConfigReader.readCardDatabase(cardDatabase18Cards));
     ClassicThreeTriosGUI gui = new ClassicThreeTriosGUI(model);
-    gui.setVisible(true);
+    ClassicThreeTriosController controller = new ClassicThreeTriosController(model, gui);
+    controller.playGame();
   }
 }
