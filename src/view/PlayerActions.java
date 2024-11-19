@@ -3,7 +3,7 @@ package view;
 /**
  * Represents a features interface for the ClassicThreeTriosGUI.
  */
-public interface ViewFeatures {
+public interface PlayerActions {
 
   /**
    * Plays to grid and updates the view accordingly.

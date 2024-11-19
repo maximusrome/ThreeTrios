@@ -1,11 +1,12 @@
 package controller;
 
-import view.ViewFeatures;
+import model.ModelFeatures;
+import view.PlayerActions;
 
-public interface ThreeTriosController extends ViewFeatures {
+public interface ThreeTriosController extends PlayerActions, ModelFeatures {
 
   /**
-   * Initiates a game of ThreeTrios.
+   * Opens up the GUI for the player.
    */
-  void playGame();
+  void startGUI();
 }

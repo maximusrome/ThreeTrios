@@ -18,9 +18,9 @@ import model.ReadOnlyThreeTriosModel;
  */
 class GridPanel extends JPanel {
   private final ReadOnlyThreeTriosModel model;
-  private ViewFeatures featuresListeners;
+  private PlayerActions featuresListeners;
   private int selectedCardIdx;
-  public void setFeatureListeners(ViewFeatures features) {
+  public void setFeatureListeners(PlayerActions features) {
     this.featuresListeners = features;
   }
 
@@ -89,14 +89,12 @@ class GridPanel extends JPanel {
 
   private class MouseEventsListener extends MouseInputAdapter {
 
-    // ISSUE: need to get card index from GUI
     @Override
     public void mouseClicked(MouseEvent e) {
       try {
         int row = getRow(e.getPoint());
         int col = getCol(e.getPoint());
         featuresListeners.currentPlayerMakeMove(selectedCardIdx, row, col);
-        System.out.println("Selected cell: " + row + " " + col);
       } catch (IllegalArgumentException | IllegalStateException ie) {
       }
     }

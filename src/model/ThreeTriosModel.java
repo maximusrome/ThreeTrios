@@ -1,5 +1,7 @@
 package model;
 
+import controller.ThreeTriosController;
+
 /**
  * Behaviors for a game of ThreeTrios. Includes both observations and operations.
  * The game is played by two players who take turns placing cards on a regular grid.
@@ -8,6 +10,14 @@ package model;
  * total, including both in hand and on board, when the grid has been entirely filled.
  */
 public interface ThreeTriosModel extends ReadOnlyThreeTriosModel {
+
+  /**
+   * Starts the game with the two given controllers as player1 and player2.
+   * Player1 is the red player, and takes their turn first.
+   * @param player1 the red player
+   * @param player2 the blue player
+   */
+  void startGame(ThreeTriosController player1, ThreeTriosController player2);
 
   /**
    * Play the given card from the hand to the chosen grid cell. The card is removed

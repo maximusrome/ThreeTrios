@@ -15,7 +15,7 @@ public interface ThreeTriosGUI {
    * Sets the features for this interface.
    * @param features the features
    */
-  void setFeatureListeners(ViewFeatures features);
+  void setFeatureListeners(PlayerActions features);
 
   /**
    * Refreshes all components of the UI including the hands, title, and grid.

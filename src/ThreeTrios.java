@@ -3,6 +3,12 @@ import java.io.File;
 import controller.ClassicThreeTriosController;
 import model.ClassicThreeTriosModel;
 import controller.ConfigReader;
+import model.PlayerColor;
+import player.HumanPlayer;
+import player.MachinePlayer;
+import strategy.MostFlips;
+import strategy.PlayToCorner;
+import strategy.UpperMostLeftMost;
 import view.ClassicThreeTriosGUI;
 
 /**
@@ -22,8 +28,12 @@ public class ThreeTrios {
     ClassicThreeTriosModel model = new ClassicThreeTriosModel(
             ConfigReader.readGridConfig(gridConfig5By5),
             ConfigReader.readCardDatabase(cardDatabase18Cards));
-    ClassicThreeTriosGUI gui = new ClassicThreeTriosGUI(model);
-    ClassicThreeTriosController controller = new ClassicThreeTriosController(model, gui);
-    controller.playGame();
+    ClassicThreeTriosGUI gui1 = new ClassicThreeTriosGUI(model);
+    ClassicThreeTriosGUI gui2 = new ClassicThreeTriosGUI(model);
+    ClassicThreeTriosController player1 = new ClassicThreeTriosController(
+            new HumanPlayer(PlayerColor.RED), model, gui1);
+    ClassicThreeTriosController player2 = new ClassicThreeTriosController(
+            new MachinePlayer(new MostFlips(), PlayerColor.BLUE), model, gui2);
+    model.startGame(player1, player2);
   }
 }

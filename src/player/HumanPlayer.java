@@ -1,27 +1,38 @@
 package player;
 
+import model.PlayerColor;
 import model.ThreeTriosModel;
-import strategy.Move;
-import strategy.PromptUser;
-import strategy.GridMoveStrategy;
+import view.PlayerActions;
 
 /**
  * Represents a human player in the game of Three Trios.
  * The human player provides input to choose cards and make moves.
  */
 public class HumanPlayer implements Player {
-  private GridMoveStrategy strategy;
+  private final PlayerColor color;
+  private PlayerActions features;
 
   /**
    * Constructs a HumanPlayer.
    */
-  public HumanPlayer() {
-    this.strategy = new PromptUser();
+  public HumanPlayer(PlayerColor color) {
+    this.color = color;
   }
 
   @Override
-  public Move play(ThreeTriosModel model) {
-    return strategy.chooseMove(model);
+  public PlayerColor getColor() {
+    return color;
+  }
+
+  @Override
+  public void play(ThreeTriosModel model) {
+    // don't want to do anything here because the human player's move
+    // will be determined by the GUI
+  }
+
+  @Override
+  public void addFeaturesListener(PlayerActions features) {
+    this.features = features;
   }
 
 }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import controller.ThreeTriosController;
 
 /**
  * A model representing the game of Three Trios. This model manages the game state,
@@ -21,6 +22,8 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   private List<GameCard> player2CardsOnGrid;
   private PlayerColor currentPlayer;
   private boolean gameOver;
+  private ThreeTriosController player1;
+  private ThreeTriosController player2;
 
   /**
    * Constructor for ClassicThreeTriosModel that takes in a representation of the grid,
@@ -120,6 +123,15 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   @Override
+  public void startGame(ThreeTriosController player1, ThreeTriosController player2) {
+    this.player1 = player1;
+    this.player2 = player2;
+    player1.startGUI();
+    player2.startGUI();
+    this.player1.notifyOfTurn();
+  }
+
+  @Override
   public void playToGrid(int cardIdxInHand, int row, int col) {
     if (gameOver) {
       throw new IllegalStateException("Game is over");
@@ -133,13 +145,18 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     if (grid.isGridFull()) {
       gameOver = true;
     }
-
     // Switch player turn
-    if (currentPlayer == PlayerColor.RED) {
-      currentPlayer = PlayerColor.BLUE;
-    } else {
-      currentPlayer = PlayerColor.RED;
+    if (!gameOver) {
+      if (currentPlayer == PlayerColor.RED) {
+        currentPlayer = PlayerColor.BLUE;
+        player2.notifyOfTurn();
+      } else {
+        currentPlayer = PlayerColor.RED;
+        player1.notifyOfTurn();
+      }
     }
+    player1.notifyStateUpdate();
+    player2.notifyStateUpdate();
   }
 
   private int playToGridHelp(GameGrid gridToPlay, List<GameCard> currentPlayerHand,

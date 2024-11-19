@@ -1,7 +1,8 @@
 package player;
 
+import model.PlayerColor;
 import model.ThreeTriosModel;
-import strategy.Move;
+import view.PlayerActions;
 
 /**
  * Represents a player in the game of Three Trios.
@@ -10,10 +11,13 @@ import strategy.Move;
 public interface Player {
 
   /**
-   * Determines the row and column for the player to play.
-   * @param model the model of the game
-   * @return a Posn with fields for row and column
+   * Returns the color of this player.
+   * @return the player's color
    */
-  Move play(ThreeTriosModel model);
+  PlayerColor getColor();
+
+  void play(ThreeTriosModel model);
+
+  void addFeaturesListener(PlayerActions features);
 
 }

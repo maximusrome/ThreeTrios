@@ -19,7 +19,7 @@ public class ClassicThreeTriosGUI extends JFrame implements ThreeTriosGUI {
   private final HandPanel player2Hand;
   private final GridPanel gameGrid;
 
-  public void setFeatureListeners(ViewFeatures features) {
+  public void setFeatureListeners(PlayerActions features) {
     this.gameGrid.setFeatureListeners(features);
   }
 
