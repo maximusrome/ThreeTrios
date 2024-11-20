@@ -1,6 +1,6 @@
 package view;
 
-import java.io.IOException;
+import model.PlayerColor;
 
 /**
  * Behaviors for rendering a GUI of a ThreeTrios model.
@@ -8,8 +8,31 @@ import java.io.IOException;
 public interface ThreeTriosGUI {
 
   /**
-   * Renders a model as a graphical user interface.
-   * @throws IOException if the rendering fails for some reason
+   * Makes this GUI visible when given true, hides it otherwise.
+   * @param show whether the GUI should be visible or not
    */
-  void render() throws IOException;
+  void display(boolean show);
+
+  /**
+   * Sets the features for this interface.
+   * @param features the features
+   */
+  void setFeatureListeners(PlayerActions features);
+
+  /**
+   * Refreshes all components of the UI including the hands, title, and grid.
+   */
+  void refresh();
+
+  /**
+   * Select a card in the player's hand.
+   */
+  void selectCard(PlayerColor color, int cardIdxInHand);
+
+  /**
+   * Sets the title of the gui.
+   * @param msg the message to be displayed in the title
+   */
+  void setFrameTitle(String msg);
+
 }

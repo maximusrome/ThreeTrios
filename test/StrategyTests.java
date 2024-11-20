@@ -22,6 +22,7 @@ import strategy.MostFlips;
 import strategy.Move;
 import strategy.PlayToCorner;
 import strategy.UpperMostLeftMost;
+import utils.ModelStarter;
 
 /**
  * Tests for behaviors of the ThreeTriosModel interface.
@@ -44,6 +45,7 @@ public class StrategyTests {
     modelAllOccupiable = new ClassicThreeTriosModel(
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabaseTenCards), new Random(1));
+    ModelStarter.startModel(modelAllOccupiable);
     File gridConfig3By3Limited = new File("docs" + File.separator +
             "grid-three-by-three-holes-and-occupiable");
     File cardDatabaseSevenCards = new File("docs" + File.separator +
@@ -51,6 +53,7 @@ public class StrategyTests {
     modelLimitedOptions = new ClassicThreeTriosModel(
             ConfigReader.readGridConfig(gridConfig3By3Limited),
             ConfigReader.readCardDatabase(cardDatabaseSevenCards), new Random(2));
+    ModelStarter.startModel(modelLimitedOptions);
     mostFlipsStrat = new MostFlips();
     cornerStrat = new PlayToCorner();
     upperLeftStrat = new UpperMostLeftMost();
@@ -83,6 +86,7 @@ public class StrategyTests {
     ThreeTriosModel mock = new ZeroFlipsModelMock(
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabaseTenCards));
+    ModelStarter.startModel(mock);
     Assert.assertNull(mock.getCardAt(0, 0));
     Move move = new Move(0, 0, 0);
     for (int row = 0; row < mock.getNumGridRows(); row++) {

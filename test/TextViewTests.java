@@ -9,6 +9,7 @@ import java.util.Random;
 import model.ClassicThreeTriosModel;
 import controller.ConfigReader;
 import model.ThreeTriosModel;
+import utils.ModelStarter;
 import view.ClassicThreeTriosTextView;
 import view.ThreeTriosView;
 
@@ -38,6 +39,7 @@ public class TextViewTests {
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabase7Cards),
             new Random(1));
+    ModelStarter.startModel(gameStarted3By3);
     gridConfig5By5 = new File("docs" + File.separator +
             "grid-five-by-five");
     cardDatabase18Cards = new File("docs" + File.separator +
@@ -46,12 +48,12 @@ public class TextViewTests {
             ConfigReader.readGridConfig(gridConfig5By5),
             ConfigReader.readCardDatabase(cardDatabase18Cards),
             new Random(1));
+    ModelStarter.startModel(gameStarted5By5);
     out3By3 = new StringBuilder();
     out5By5 = new StringBuilder();
     view3By3 = new ClassicThreeTriosTextView(gameStarted3By3, out3By3);
     view5By5 = new ClassicThreeTriosTextView(gameStarted5By5, out5By5);
   }
-
 
   @Test
   public void renderViewStartGame() {
@@ -97,12 +99,11 @@ public class TextViewTests {
     gameStarted3By3.playToGrid(0, 2, 1);
     tryRender(view3By3);
     Assert.assertEquals(out3By3.toString(),
-            "Player: BLUE\n"
+            "Player: RED\n"
                     + " R \n"
                     + " R \n"
                     + " R \n"
-                    + "Hand: \n"
-                    + "AngryDragon 2 8 9 9\n");
+                    + "Hand: \n");
   }
 
   private void tryRender(ThreeTriosView view) {

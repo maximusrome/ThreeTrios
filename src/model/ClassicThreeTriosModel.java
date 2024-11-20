@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import controller.ThreeTriosController;
 
 /**
  * A model representing the game of Three Trios. This model manages the game state,
@@ -21,6 +22,9 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   private List<GameCard> player2CardsOnGrid;
   private PlayerColor currentPlayer;
   private boolean gameOver;
+  private boolean gameStarted;
+  private ThreeTriosController player1;
+  private ThreeTriosController player2;
 
   /**
    * Constructor for ClassicThreeTriosModel that takes in a representation of the grid,
@@ -91,6 +95,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     player2CardsOnGrid = new ArrayList<GameCard>();
     currentPlayer = PlayerColor.RED;
     this.gameOver = false;
+    this.gameStarted = false;
   }
 
   // Constructs a deck of cards by parsing Strings in the given list of Strings
@@ -120,9 +125,25 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   @Override
+  public void startGame(ThreeTriosController player1, ThreeTriosController player2) {
+    if (gameStarted) {
+      throw new IllegalStateException("Game has already started");
+    }
+    if (player1 == null || player2 == null) {
+      throw new IllegalArgumentException("Players cannot be null");
+    }
+    gameStarted = true;
+    this.player1 = player1;
+    this.player2 = player2;
+    this.player1.startGUI();
+    this.player2.startGUI();
+    this.player1.notifyOfTurn();
+  }
+
+  @Override
   public void playToGrid(int cardIdxInHand, int row, int col) {
-    if (gameOver) {
-      throw new IllegalStateException("Game is over");
+    if (gameOver || !gameStarted) {
+      throw new IllegalStateException("Game has not started or is over");
     }
 
     // play to grid and handle combo
@@ -133,13 +154,18 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     if (grid.isGridFull()) {
       gameOver = true;
     }
-
     // Switch player turn
-    if (currentPlayer == PlayerColor.RED) {
-      currentPlayer = PlayerColor.BLUE;
-    } else {
-      currentPlayer = PlayerColor.RED;
+    if (!gameOver) {
+      if (currentPlayer == PlayerColor.RED) {
+        currentPlayer = PlayerColor.BLUE;
+        player2.notifyOfTurn();
+      } else {
+        currentPlayer = PlayerColor.RED;
+        player1.notifyOfTurn();
+      }
     }
+    player1.notifyStateUpdate();
+    player2.notifyStateUpdate();
   }
 
   private int playToGridHelp(GameGrid gridToPlay, List<GameCard> currentPlayerHand,
