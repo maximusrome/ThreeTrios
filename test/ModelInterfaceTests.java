@@ -10,6 +10,7 @@ import model.ClassicThreeTriosModel;
 import model.PlayerColor;
 import model.ThreeTriosModel;
 import controller.ConfigReader;
+import utils.ModelStarter;
 
 /**
  * Tests for behaviors of the ThreeTriosModel interface.
@@ -18,6 +19,7 @@ public class ModelInterfaceTests {
   ThreeTriosModel model3By3;
   ThreeTriosModel modelGameOver;
   ThreeTriosModel gameStarted5By5;
+  ThreeTriosModel modelNotStarted;
   File gridConfig3By3;
   File cardDatabase7Cards;
   File gridConfig5By5;
@@ -33,7 +35,13 @@ public class ModelInterfaceTests {
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabase7Cards),
             new Random(1));
+    ModelStarter.startModel(model3By3);
     modelGameOver = new ClassicThreeTriosModel(
+            ConfigReader.readGridConfig(gridConfig3By3),
+            ConfigReader.readCardDatabase(cardDatabase7Cards),
+            new Random(1));
+    ModelStarter.startModel(modelGameOver);
+    modelNotStarted = new ClassicThreeTriosModel(
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabase7Cards),
             new Random(1));
@@ -45,9 +53,21 @@ public class ModelInterfaceTests {
             ConfigReader.readGridConfig(gridConfig5By5),
             ConfigReader.readCardDatabase(cardDatabase18Cards),
             new Random(1));
+    ModelStarter.startModel(gameStarted5By5);
     modelGameOver.playToGrid(0, 0, 1);
     modelGameOver.playToGrid( 0, 1, 1);
     modelGameOver.playToGrid(0, 2, 1);
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void startGameAfterGameStarted() {
+    // game already started checked before null checks so this is fine
+    model3By3.startGame(null, null);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void startGameWithNullPlayer() {
+    modelNotStarted.startGame(null, null);
   }
 
   // Ensure that playing to grid removes the appropriate card from the player's hand
@@ -61,6 +81,11 @@ public class ModelInterfaceTests {
     Assert.assertEquals(CardValue.TWO, model3By3.getCardAt(0, 1).south);
     Assert.assertEquals(CardValue.FOUR, model3By3.getCardAt(0, 1).east);
     Assert.assertEquals(CardValue.FOUR, model3By3.getCardAt(0, 1).west);
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void playToGridBeforeGameStarted() {
+    modelNotStarted.playToGrid(0, 1, 1);
   }
 
   @Test(expected = IllegalStateException.class)
@@ -111,6 +136,7 @@ public class ModelInterfaceTests {
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabase7Cards),
             new Random(2));
+    ModelStarter.startModel(modelBlueWin);
     modelBlueWin.playToGrid(0, 0, 1);
     modelBlueWin.playToGrid( 0, 1, 1);
     modelBlueWin.playToGrid(0, 2, 1);
@@ -125,6 +151,7 @@ public class ModelInterfaceTests {
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabase7Cards),
             new Random(3));
+    ModelStarter.startModel(modelRedWin);
     modelRedWin.playToGrid(1, 0, 1);
     modelRedWin.playToGrid( 1, 1, 1);
     modelRedWin.playToGrid(0, 2, 1);
@@ -139,6 +166,7 @@ public class ModelInterfaceTests {
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabase7Cards),
             new Random(3));
+    ModelStarter.startModel(modelRedWin);
     modelRedWin.playToGrid(0, 0, 1);
     modelRedWin.playToGrid( 0, 1, 1);
     modelRedWin.playToGrid(0, 2, 1);
@@ -155,6 +183,7 @@ public class ModelInterfaceTests {
             ConfigReader.readGridConfig(grid3By3NoHoles),
             ConfigReader.readCardDatabase(cardDb10Cards),
             new Random(1));
+    ModelStarter.startModel(lengthyGame);
     lengthyGame.playToGrid(0, 0, 0);
     lengthyGame.playToGrid( 0, 0, 1);
     lengthyGame.playToGrid(0, 1, 1);
@@ -214,13 +243,12 @@ public class ModelInterfaceTests {
             ConfigReader.readGridConfig(gridConfig3By3),
             ConfigReader.readCardDatabase(cardDatabase7Cards),
             new Random(3));
+    ModelStarter.startModel(model);
     Assert.assertEquals(PlayerColor.RED, model.getCurrentPlayer());
     model.playToGrid(0, 0, 1);
     Assert.assertEquals(PlayerColor.BLUE, model.getCurrentPlayer());
     model.playToGrid( 0, 1, 1);
     Assert.assertEquals(PlayerColor.RED, model.getCurrentPlayer());
-    model.playToGrid(0, 2, 1);
-    Assert.assertEquals(PlayerColor.BLUE, model.getCurrentPlayer());
   }
 
   @Test(expected = IllegalArgumentException.class)
@@ -278,6 +306,7 @@ public class ModelInterfaceTests {
             ConfigReader.readGridConfig(grid3By3NoHoles),
             ConfigReader.readCardDatabase(cardDb10Cards),
             new Random(1));
+    ModelStarter.startModel(largeGame);
     largeGame.playToGrid(0, 0, 0);
     largeGame.playToGrid( 0, 0, 1);
     largeGame.playToGrid(0, 1, 1);

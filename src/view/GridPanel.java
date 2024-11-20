@@ -20,6 +20,11 @@ class GridPanel extends JPanel {
   private final ReadOnlyThreeTriosModel model;
   private PlayerActions featuresListeners;
   private int selectedCardIdx;
+
+  /**
+   * Set the feature listeners for this grid.
+   * @param features the feature listeners
+   */
   public void setFeatureListeners(PlayerActions features) {
     this.featuresListeners = features;
   }
@@ -40,6 +45,10 @@ class GridPanel extends JPanel {
     updateGrid();
   }
 
+  /**
+   * Sets the player's currently selected card index.
+   * @param newCardIdx the new card index
+   */
   public void setSelectedCardIdx(int newCardIdx) {
     selectedCardIdx = newCardIdx;
   }
@@ -96,6 +105,7 @@ class GridPanel extends JPanel {
         int col = getCol(e.getPoint());
         featuresListeners.currentPlayerMakeMove(selectedCardIdx, row, col);
       } catch (IllegalArgumentException | IllegalStateException ie) {
+        // can't make move - pop-ups handled in the controller
       }
     }
 

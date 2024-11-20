@@ -5,10 +5,8 @@ import model.ClassicThreeTriosModel;
 import controller.ConfigReader;
 import model.PlayerColor;
 import player.HumanPlayer;
-import player.MachinePlayer;
-import strategy.MostFlips;
-import strategy.PlayToCorner;
-import strategy.UpperMostLeftMost;
+import player.Player;
+import player.PlayerFactory;
 import view.ClassicThreeTriosGUI;
 
 /**
@@ -28,12 +26,38 @@ public class ThreeTrios {
     ClassicThreeTriosModel model = new ClassicThreeTriosModel(
             ConfigReader.readGridConfig(gridConfig5By5),
             ConfigReader.readCardDatabase(cardDatabase18Cards));
-    ClassicThreeTriosGUI gui1 = new ClassicThreeTriosGUI(model);
-    ClassicThreeTriosGUI gui2 = new ClassicThreeTriosGUI(model);
-    ClassicThreeTriosController player1 = new ClassicThreeTriosController(
-            new HumanPlayer(PlayerColor.RED), model, gui1);
-    ClassicThreeTriosController player2 = new ClassicThreeTriosController(
-            new MachinePlayer(new MostFlips(), PlayerColor.BLUE), model, gui2);
-    model.startGame(player1, player2);
+    ClassicThreeTriosController player1Controller;
+    ClassicThreeTriosController player2Controller =
+            new ClassicThreeTriosController(new HumanPlayer(PlayerColor.BLUE), model,
+                    new ClassicThreeTriosGUI(model));
+    Player player1;
+    Player player2;
+    PlayerFactory.PlayerType player1Type;
+    PlayerFactory.PlayerType player2Type;
+    if (args.length > 0) {
+      try  {
+        player1Type = PlayerFactory.PlayerType.valueOf(args[0].toUpperCase());
+        player1 = PlayerFactory.createPlayer(player1Type, PlayerColor.RED);
+        player1Controller =
+                new ClassicThreeTriosController(player1, model, new ClassicThreeTriosGUI(model));
+      } catch (IllegalArgumentException e) {
+        throw new IllegalArgumentException("Invalid player type");
+      }
+      if (args.length > 1) {
+        try  {
+          player2Type = PlayerFactory.PlayerType.valueOf(args[1].toUpperCase());
+          player2 = PlayerFactory.createPlayer(player2Type, PlayerColor.BLUE);
+          player2Controller =
+                  new ClassicThreeTriosController(player2, model, new ClassicThreeTriosGUI(model));
+        } catch (IllegalArgumentException e) {
+          throw new IllegalArgumentException("Invalid player type");
+        }
+      }
+      try {
+        model.startGame(player1Controller, player2Controller);
+      } catch (IllegalArgumentException | IllegalStateException e) {
+        System.out.println("Could not start game");
+      }
+    }
   }
 }

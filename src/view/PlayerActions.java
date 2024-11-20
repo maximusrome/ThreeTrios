@@ -14,6 +14,12 @@ public interface PlayerActions {
   void currentPlayerMakeMove(int cardIdxInHand, int row, int col);
 
   /**
+   * Player selects a card.
+   * @param cardIdxInHand the index of the selected card in the player's hand
+   */
+  void selectCard(int cardIdxInHand);
+
+  /**
    * Exits the game.
    */
   void quit();

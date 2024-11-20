@@ -12,7 +12,6 @@ public interface ModelFeatures {
 
   /**
    * Notifies a player that a move has been made on the board.
-   * Refreshes the view accordingly
    */
   void notifyStateUpdate();
 }

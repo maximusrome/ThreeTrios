@@ -16,8 +16,16 @@ public interface Player {
    */
   PlayerColor getColor();
 
+  /**
+   * Plays a card to the given model's grid by utilizing a strategy.
+   * @param model the model being played to
+   */
   void play(ThreeTriosModel model);
 
+  /**
+   * Adds player action listeners to this.
+   * @param features the listeners
+   */
   void addFeaturesListener(PlayerActions features);
 
 }

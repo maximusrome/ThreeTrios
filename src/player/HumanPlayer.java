@@ -10,7 +10,6 @@ import view.PlayerActions;
  */
 public class HumanPlayer implements Player {
   private final PlayerColor color;
-  private PlayerActions features;
 
   /**
    * Constructs a HumanPlayer.
@@ -32,7 +31,7 @@ public class HumanPlayer implements Player {
 
   @Override
   public void addFeaturesListener(PlayerActions features) {
-    this.features = features;
+    // Human player does not need to notify listeners, that's the view job!
   }
 
 }

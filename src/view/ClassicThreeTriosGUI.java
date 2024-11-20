@@ -19,8 +19,11 @@ public class ClassicThreeTriosGUI extends JFrame implements ThreeTriosGUI {
   private final HandPanel player2Hand;
   private final GridPanel gameGrid;
 
+  @Override
   public void setFeatureListeners(PlayerActions features) {
     this.gameGrid.setFeatureListeners(features);
+    this.player1Hand.setFeatureListener(features);
+    this.player2Hand.setFeatureListener(features);
   }
 
   @Override
@@ -88,11 +91,22 @@ public class ClassicThreeTriosGUI extends JFrame implements ThreeTriosGUI {
     // Refresh game grid display
     gameGrid.updateGrid();
 
-    // Update title to show current player
-    updateTitle();
-
     revalidate();
     repaint();
+  }
+
+  @Override
+  public void setFrameTitle(String msg) {
+    setTitle(msg);
+  }
+
+  @Override
+  public void selectCard(PlayerColor color, int cardIdxInHand) {
+    if (color == PlayerColor.RED) {
+      player1Hand.updateSelection(cardIdxInHand);
+    } else {
+      player2Hand.updateSelection(cardIdxInHand);
+    }
   }
 
   // Makes the grid panel aware of the currently selected card index,
@@ -107,20 +121,4 @@ public class ClassicThreeTriosGUI extends JFrame implements ThreeTriosGUI {
     }
   }
 
-  // Updates the frame title according to the game state
-  private void updateTitle() {
-    PlayerColor currentPlayerColor = model.getCurrentPlayer();
-    String playerText = currentPlayerColor == PlayerColor.RED ? "RED" : "BLUE";
-    if (model.isGameOver()) {
-      PlayerColor winner = model.winningPlayer();
-      if (winner != null) {
-        String winnerText = winner == PlayerColor.RED ? "RED" : "BLUE";
-        setTitle(winnerText + " wins!");
-      } else {
-        setTitle("It's a tie!");
-      }
-    } else {
-      setTitle("Current Player: " + playerText);
-    }
-  }
 }

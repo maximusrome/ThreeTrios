@@ -20,6 +20,7 @@ class HandPanel extends JPanel {
   private final Color panelColor;
   private final ThreeTriosGUI gui;
   private boolean currentPlayer;
+  private PlayerActions features;
 
   /**
    * Constructs a HandPanel with the given color and gui to reference.
@@ -35,6 +36,10 @@ class HandPanel extends JPanel {
     HandPanel.MouseEventsListener listener = new HandPanel.MouseEventsListener();
     this.addMouseListener(listener);
     setLayout(new GridLayout(0, 1, 0, 0));
+  }
+
+  public void setFeatureListener(PlayerActions features) {
+    this.features = features;
   }
 
   // Sets the currentPlayer field to the given boolean value
@@ -65,7 +70,7 @@ class HandPanel extends JPanel {
 
   // Updates the selected card in the hand, and refreshes the hand accordingly
   // but only if this player is the current player
-  private void updateSelection(int cardIdx) {
+  protected void updateSelection(int cardIdx) {
     if (currentPlayer) {
       System.out.println("Selection updated");
       selectedCardIndex = cardIdx;
@@ -89,7 +94,7 @@ class HandPanel extends JPanel {
     public void mouseClicked(MouseEvent e) {
       if (currentPlayer) {
         int cardIdx = getCardIdx(e.getPoint());
-        updateSelection(cardIdx);
+        features.selectCard(cardIdx);
         System.out.println("Selected card at index: " + cardIdx);
       }
     }

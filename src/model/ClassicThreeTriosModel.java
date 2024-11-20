@@ -22,6 +22,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   private List<GameCard> player2CardsOnGrid;
   private PlayerColor currentPlayer;
   private boolean gameOver;
+  private boolean gameStarted;
   private ThreeTriosController player1;
   private ThreeTriosController player2;
 
@@ -94,6 +95,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
     player2CardsOnGrid = new ArrayList<GameCard>();
     currentPlayer = PlayerColor.RED;
     this.gameOver = false;
+    this.gameStarted = false;
   }
 
   // Constructs a deck of cards by parsing Strings in the given list of Strings
@@ -124,17 +126,24 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
 
   @Override
   public void startGame(ThreeTriosController player1, ThreeTriosController player2) {
+    if (gameStarted) {
+      throw new IllegalStateException("Game has already started");
+    }
+    if (player1 == null || player2 == null) {
+      throw new IllegalArgumentException("Players cannot be null");
+    }
+    gameStarted = true;
     this.player1 = player1;
     this.player2 = player2;
-    player1.startGUI();
-    player2.startGUI();
+    this.player1.startGUI();
+    this.player2.startGUI();
     this.player1.notifyOfTurn();
   }
 
   @Override
   public void playToGrid(int cardIdxInHand, int row, int col) {
-    if (gameOver) {
-      throw new IllegalStateException("Game is over");
+    if (gameOver || !gameStarted) {
+      throw new IllegalStateException("Game has not started or is over");
     }
 
     // play to grid and handle combo

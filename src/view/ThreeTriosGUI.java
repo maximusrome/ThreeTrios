@@ -1,5 +1,7 @@
 package view;
 
+import model.PlayerColor;
+
 /**
  * Behaviors for rendering a GUI of a ThreeTrios model.
  */
@@ -21,5 +23,16 @@ public interface ThreeTriosGUI {
    * Refreshes all components of the UI including the hands, title, and grid.
    */
   void refresh();
+
+  /**
+   * Select a card in the player's hand.
+   */
+  void selectCard(PlayerColor color, int cardIdxInHand);
+
+  /**
+   * Sets the title of the gui.
+   * @param msg the message to be displayed in the title
+   */
+  void setFrameTitle(String msg);
 
 }
