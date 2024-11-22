@@ -9,6 +9,7 @@ import view.ThreeTriosGUI;
  */
 public class DoNothingView implements ThreeTriosGUI {
   private String title;
+  private boolean refreshed;
 
   @Override
   public void display(boolean show) {
@@ -22,7 +23,11 @@ public class DoNothingView implements ThreeTriosGUI {
 
   @Override
   public void refresh() {
-    // do nothing!
+    this.refreshed = true;
+  }
+
+  public boolean wasRefreshed() {
+    return refreshed;
   }
 
   @Override

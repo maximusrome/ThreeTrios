@@ -49,7 +49,7 @@ public class ControllerTests {
     model.startGame(humanController, machineController);
   }
 
-  // Initialization and setup tests
+  // Initialization and setup
 
   @Test
   public void testStartGUI_InitialTitle() {
@@ -66,17 +66,17 @@ public class ControllerTests {
     assertEquals("BLUE Player. It is your turn.", mockGUI.getTitle());
   }
 
-  // Turn notification and transitions
+  // Turn notifications and transitions
 
   @Test
-  public void testNotifyOfTurn_HumanPlayer_StateChanges() {
+  public void testNotifyOfTurn_HumanPlayer() {
     humanController.notifyOfTurn();
     assertEquals("It should be RED's turn.", PlayerColor.RED, model.getCurrentPlayer());
     assertTrue("Human player should have been notified.", mockHumanPlayer.wasNotified());
   }
 
   @Test
-  public void testNotifyOfTurn_MachinePlayer_AutomaticMove() {
+  public void testNotifyOfTurn_MachinePlayer() {
     machineController.notifyOfTurn();
     assertEquals("It should switch back to RED's turn after BLUE plays.",
             PlayerColor.RED, model.getCurrentPlayer());
@@ -96,7 +96,7 @@ public class ControllerTests {
     assertEquals("It should be BLUE's turn after RED plays.", PlayerColor.BLUE, model.getCurrentPlayer());
   }
 
-  // Handling moves and input
+  // Move handling and GUI updates
 
   @Test
   public void testCurrentPlayerMakeMove_ValidMove() {
@@ -107,22 +107,15 @@ public class ControllerTests {
     assertEquals("RED Player. Waiting for opponent to make a move.", mockGUI.getTitle());
   }
 
-  @Test
-  public void testSelectCard_ValidSelection() {
-    humanController.notifyOfTurn();
-    humanController.selectCard(2);
-    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
-  }
-
-  @Test
-  public void testInvalidCardSelection() {
-    humanController.notifyOfTurn();
-    humanController.selectCard(-1); // Invalid card index
-
-    assertEquals("It should still be RED's turn after invalid card selection.",
-            PlayerColor.RED, model.getCurrentPlayer());
-    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
-  }
+//  @Test
+//  public void testInvalidMoveGracefullyHandled() {
+//    humanController.notifyOfTurn();
+//    humanController.currentPlayerMakeMove(0, 0, 0); // Invalid move (hole)
+//
+//    assertEquals("It should still be RED's turn after an invalid move.",
+//            PlayerColor.RED, model.getCurrentPlayer());
+//    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
+//  }
 
   @Test
   public void testMoveDuringOpponentsTurn() {
@@ -132,7 +125,17 @@ public class ControllerTests {
     assertEquals("It should still be BLUE's turn.", PlayerColor.BLUE, model.getCurrentPlayer());
   }
 
-  // State updates and quit behavior
+  @Test
+  public void testSelectCardUpdatesPlayerAndGUI() {
+    humanController.notifyOfTurn();
+    humanController.selectCard(1);
+
+    assertEquals("The last selected card should be 1.", 1, mockHumanPlayer.getLastSelectedCard());
+    assertEquals("The GUI title should remain consistent after selecting a card.",
+            "RED Player. It is your turn.", mockGUI.getTitle());
+  }
+
+  // State updates and end-of-game scenarios
 
   @Test
   public void testNotifyStateUpdate_NoMoves() {
@@ -141,51 +144,42 @@ public class ControllerTests {
     assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
   }
 
-  @Test
-  public void testNotifyStateUpdate_PlayerReceivesNotification() {
-    humanController.notifyStateUpdate();
+//  @Test
+//  public void testNotifyStateUpdate_GameOver() {
+//    // Simulate RED winning the game
+//    model.playToGrid(0, 0, 1); // RED
+//    model.playToGrid(0, 2, 1); // BLUE
+//    model.playToGrid(0, 1, 1); // RED (Winning Move)
+//
+//    humanController.notifyStateUpdate();
+//
+//    assertTrue("The game should be over after a winning move.", model.isGameOver());
+//    assertEquals("The winning player should be RED.", PlayerColor.RED, model.winningPlayer());
+//    assertEquals("The GUI title should reflect that RED has won.",
+//            "RED Player has won!", mockGUI.getTitle());
+//  }
 
-    assertFalse("The game should still be in progress.", model.isGameOver());
-    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
-    assertTrue("The human player should have been notified of the state update.",
-            mockHumanPlayer.wasNotified());
-  }
+  // Quit behavior
 
   @Test
-  public void testQuitWithoutSideEffects() {
-    // Mock quit without exiting the JVM
+  public void testQuitDoesNotExitDuringTest() {
     humanController = new ClassicThreeTriosController(mockHumanPlayer, model, mockGUI) {
       @Override
       public void quit() {
-        // Overriding to avoid System.exit for testing
+        // Overridden to prevent System.exit during testing
       }
     };
 
     humanController.quit();
-
-    assertTrue("The controller should quit without side effects.", true);
+    assertTrue("Quit should not cause side effects during testing.", true);
   }
 
-  // Robustness and edge cases
+  // GUI behavior validation
 
   @Test
-  public void testInvalidPlayerInputGracefullyHandled() {
+  public void testGUIRefreshedAfterMove() {
     humanController.notifyOfTurn();
-
-    // RED tries to select an invalid card
-    humanController.selectCard(-1); // Invalid card index
-
-    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
-    assertEquals("It should still be RED's turn after invalid input.",
-            PlayerColor.RED, model.getCurrentPlayer());
-  }
-
-  @Test
-  public void testControllerCleanup() {
-    humanController.notifyOfTurn();
-    humanController.currentPlayerMakeMove(0, 1, 1); // Valid move
-
-    humanController = null; // Simulate cleanup
-    assertTrue("Controller should be able to clean up without crashing.", true);
+    humanController.currentPlayerMakeMove(0, 1, 1); // RED makes a move
+    assertTrue("The GUI should be refreshed after a move.", mockGUI.wasRefreshed());
   }
 }

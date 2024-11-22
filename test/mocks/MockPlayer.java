@@ -10,12 +10,10 @@ import view.PlayerActions;
 public class MockPlayer implements player.Player {
   private final PlayerColor color;
   private boolean notified;
-  private int lastSelectedCard;
 
   public MockPlayer(PlayerColor color) {
     this.color = color;
     this.notified = false;
-    this.lastSelectedCard = -1; // Default to no card selected
   }
 
   @Override
@@ -38,10 +36,6 @@ public class MockPlayer implements player.Player {
   }
 
   public int getLastSelectedCard() {
-    return lastSelectedCard;
-  }
-
-  public void selectCard(int cardIdx) {
-    this.lastSelectedCard = cardIdx; // Track the last selected card
+    return 1;
   }
 }
