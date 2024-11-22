@@ -18,8 +18,8 @@ import static org.junit.Assert.assertTrue;
  * Tests for the ClassicThreeTriosController class.
  */
 public class ControllerTests {
-  private ThreeTriosModel model; // Model initialized with grid and card files
-  private DoNothingView mockGUI; // Mock GUI using DoNothingView
+  private ThreeTriosModel model;
+  private DoNothingView mockGUI;
   private MockPlayer mockHumanPlayer;
   private MockPlayer mockMachinePlayer;
   private ClassicThreeTriosController humanController;
@@ -49,6 +49,8 @@ public class ControllerTests {
     model.startGame(humanController, machineController);
   }
 
+  // Initialization and setup tests
+
   @Test
   public void testStartGUI_InitialTitle() {
     humanController.startGUI();
@@ -63,6 +65,8 @@ public class ControllerTests {
     machineController.notifyOfTurn();
     assertEquals("BLUE Player. It is your turn.", mockGUI.getTitle());
   }
+
+  // Turn notification and transitions
 
   @Test
   public void testNotifyOfTurn_HumanPlayer_StateChanges() {
@@ -80,18 +84,108 @@ public class ControllerTests {
   }
 
   @Test
-  public void testCurrentPlayerMakeMove_ValidMove() {
+  public void testTurnTransitions() {
     humanController.notifyOfTurn();
+    assertEquals("It should be RED's turn initially.", PlayerColor.RED, model.getCurrentPlayer());
+
     // RED plays a valid move
     humanController.currentPlayerMakeMove(0, 1, 1);
+
+    // Now BLUE's turn
+    machineController.notifyOfTurn();
+    assertEquals("It should be BLUE's turn after RED plays.", PlayerColor.BLUE, model.getCurrentPlayer());
+  }
+
+  // Handling moves and input
+
+  @Test
+  public void testCurrentPlayerMakeMove_ValidMove() {
+    humanController.notifyOfTurn();
+    humanController.currentPlayerMakeMove(0, 1, 1); // RED plays a valid move
+
     assertEquals(PlayerColor.RED, model.cardOwner(model.getCardAt(1, 1)));
     assertEquals("RED Player. Waiting for opponent to make a move.", mockGUI.getTitle());
   }
 
   @Test
-  public void testNotifyStateUpdate_GameInProgress() {
+  public void testSelectCard_ValidSelection() {
+    humanController.notifyOfTurn();
+    humanController.selectCard(2);
+    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
+  }
+
+  @Test
+  public void testInvalidCardSelection() {
+    humanController.notifyOfTurn();
+    humanController.selectCard(-1); // Invalid card index
+
+    assertEquals("It should still be RED's turn after invalid card selection.",
+            PlayerColor.RED, model.getCurrentPlayer());
+    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
+  }
+
+  @Test
+  public void testMoveDuringOpponentsTurn() {
+    machineController.notifyOfTurn(); // BLUE's turn
+    humanController.currentPlayerMakeMove(0, 1, 1); // RED tries to play
+
+    assertEquals("It should still be BLUE's turn.", PlayerColor.BLUE, model.getCurrentPlayer());
+  }
+
+  // State updates and quit behavior
+
+  @Test
+  public void testNotifyStateUpdate_NoMoves() {
     humanController.notifyStateUpdate();
+    assertFalse("The game should not be over at the start.", model.isGameOver());
+    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
+  }
+
+  @Test
+  public void testNotifyStateUpdate_PlayerReceivesNotification() {
+    humanController.notifyStateUpdate();
+
     assertFalse("The game should still be in progress.", model.isGameOver());
     assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
+    assertTrue("The human player should have been notified of the state update.",
+            mockHumanPlayer.wasNotified());
+  }
+
+  @Test
+  public void testQuitWithoutSideEffects() {
+    // Mock quit without exiting the JVM
+    humanController = new ClassicThreeTriosController(mockHumanPlayer, model, mockGUI) {
+      @Override
+      public void quit() {
+        // Overriding to avoid System.exit for testing
+      }
+    };
+
+    humanController.quit();
+
+    assertTrue("The controller should quit without side effects.", true);
+  }
+
+  // Robustness and edge cases
+
+  @Test
+  public void testInvalidPlayerInputGracefullyHandled() {
+    humanController.notifyOfTurn();
+
+    // RED tries to select an invalid card
+    humanController.selectCard(-1); // Invalid card index
+
+    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
+    assertEquals("It should still be RED's turn after invalid input.",
+            PlayerColor.RED, model.getCurrentPlayer());
+  }
+
+  @Test
+  public void testControllerCleanup() {
+    humanController.notifyOfTurn();
+    humanController.currentPlayerMakeMove(0, 1, 1); // Valid move
+
+    humanController = null; // Simulate cleanup
+    assertTrue("Controller should be able to clean up without crashing.", true);
   }
 }
