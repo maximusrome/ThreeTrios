@@ -26,18 +26,16 @@ import static org.junit.Assert.assertTrue;
 public class ControllerTests {
   private ThreeTriosModel model; // Model initialized with grid and card files
   private ThreeTriosGUI mockGUI; // Mock GUI using DoNothingView
-  private HumanPlayer humanPlayer;
-  private MachinePlayer machinePlayer;
   private ClassicThreeTriosController humanController;
   private ClassicThreeTriosController machineController;
 
   @Before
   public void setUp() {
     // Load grid and card files for the model
-    File gridConfig = new File("docs" +
-            File.separator + "grid-three-by-three-holes-and-occupiable");
-    File cardDatabase = new File("docs" +
-            File.separator + "card-database-seven-cards");
+    File gridConfig = new File("docs" + File.separator
+            + "grid-three-by-three-holes-and-occupiable");
+    File cardDatabase = new File("docs" + File.separator
+            + "card-database-seven-cards");
 
     // Initialize model with grid and cards
     model = new ClassicThreeTriosModel(
@@ -46,8 +44,8 @@ public class ControllerTests {
 
     // Set up the GUI and players
     mockGUI = new DoNothingView();
-    humanPlayer = new HumanPlayer(PlayerColor.RED);
-    machinePlayer = new MachinePlayer(new UpperMostLeftMost(), PlayerColor.BLUE);
+    HumanPlayer humanPlayer = new HumanPlayer(PlayerColor.RED);
+    MachinePlayer machinePlayer = new MachinePlayer(new UpperMostLeftMost(), PlayerColor.BLUE);
 
     // Create controllers for human and machine players
     humanController = new ClassicThreeTriosController(humanPlayer, model, mockGUI);
@@ -111,7 +109,12 @@ public class ControllerTests {
   public void testSelectCard_ValidSelection() {
     humanController.notifyOfTurn();
     humanController.selectCard(1);
-    assertTrue("No exceptions should be thrown when selecting a card.", true);
+
+    // Verify that the title updates to reflect the action
+    String expectedTitle = "RED Player. It is your turn.";
+    assertEquals("The title should correctly reflect RED's turn after selecting a card.",
+            expectedTitle,
+            ((DoNothingView) mockGUI).getTitle());
   }
 
   @Test
