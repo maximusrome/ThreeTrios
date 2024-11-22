@@ -8,6 +8,8 @@ import view.ThreeTriosGUI;
  * A mock view that does not display anything.
  */
 public class DoNothingView implements ThreeTriosGUI {
+  private String title;
+
   @Override
   public void display(boolean show) {
     // do nothing!
@@ -30,6 +32,14 @@ public class DoNothingView implements ThreeTriosGUI {
 
   @Override
   public void setFrameTitle(String msg) {
-    // do nothing!
+    this.title = msg; // Store the title for testing
+  }
+
+  /**
+   * Retrieves the stored title.
+   * @return the current title set by the controller
+   */
+  public String getTitle() {
+    return title;
   }
 }
