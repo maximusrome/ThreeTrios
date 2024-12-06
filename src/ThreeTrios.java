@@ -8,6 +8,7 @@ import player.HumanPlayer;
 import player.Player;
 import player.PlayerFactory;
 import view.ClassicThreeTriosGUI;
+import view.ClassicThreeTriosGUIWithHints;
 
 /**
  * Main method for running a game of ThreeTrios.
@@ -39,7 +40,8 @@ public class ThreeTrios {
         player1Type = PlayerFactory.PlayerType.valueOf(args[0].toUpperCase());
         player1 = PlayerFactory.createPlayer(player1Type, PlayerColor.RED);
         player1Controller =
-                new ClassicThreeTriosController(player1, model, new ClassicThreeTriosGUI(model));
+                new ClassicThreeTriosController(player1, model, new ClassicThreeTriosGUIWithHints(
+                        new ClassicThreeTriosGUI(model), model));
       } catch (IllegalArgumentException e) {
         throw new IllegalArgumentException("Invalid player type");
       }
@@ -48,7 +50,9 @@ public class ThreeTrios {
           player2Type = PlayerFactory.PlayerType.valueOf(args[1].toUpperCase());
           player2 = PlayerFactory.createPlayer(player2Type, PlayerColor.BLUE);
           player2Controller =
-                  new ClassicThreeTriosController(player2, model, new ClassicThreeTriosGUI(model));
+                  new ClassicThreeTriosController(player2, model,
+                          new ClassicThreeTriosGUIWithHints(
+                                  new ClassicThreeTriosGUI(model), model));
         } catch (IllegalArgumentException e) {
           throw new IllegalArgumentException("Invalid player type");
         }

@@ -16,7 +16,7 @@ import model.ReadOnlyThreeTriosModel;
 /**
  * Graphical representation of the grid in a game of ThreeTrios.
  */
-class GridPanel extends JPanel {
+class GridPanel extends AGridPanel {
   private final ReadOnlyThreeTriosModel model;
   private PlayerActions featuresListeners;
   private int selectedCardIdx;
@@ -53,11 +53,14 @@ class GridPanel extends JPanel {
     selectedCardIdx = newCardIdx;
   }
 
+  public int getSelectedCardIdx() {
+    return selectedCardIdx;
+  }
+
   /**
    * Refreshes the grid.
    */
   public void updateGrid() {
-    selectedCardIdx = -1;
     removeAll(); // Clear any existing components to refresh the grid
 
     int rows = model.getNumGridRows();

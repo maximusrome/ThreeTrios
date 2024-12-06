@@ -17,7 +17,7 @@ public class ClassicThreeTriosGUI extends JFrame implements ThreeTriosGUI {
   private final ReadOnlyThreeTriosModel model;
   private final HandPanel player1Hand;
   private final HandPanel player2Hand;
-  private final GridPanel gameGrid;
+  protected final GridPanel gameGrid;
 
   @Override
   public void setFeatureListeners(PlayerActions features) {
@@ -93,6 +93,11 @@ public class ClassicThreeTriosGUI extends JFrame implements ThreeTriosGUI {
 
     revalidate();
     repaint();
+  }
+
+  @Override
+  public void refreshGrid(boolean inTurn) {
+    gameGrid.updateGrid();
   }
 
   @Override

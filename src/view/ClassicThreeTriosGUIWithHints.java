@@ -1,0 +1,64 @@
+package view;
+
+import java.awt.*;
+
+import javax.swing.*;
+
+import model.PlayerColor;
+import model.ReadOnlyThreeTriosModel;
+
+public class ClassicThreeTriosGUIWithHints extends JFrame implements ThreeTriosGUIWithHints {
+  private final ClassicThreeTriosGUI gui;
+  private final GridPanelWithHints gameGrid;
+
+  public ClassicThreeTriosGUIWithHints(ClassicThreeTriosGUI gui, ReadOnlyThreeTriosModel model) {
+    this.gui = gui;
+    gameGrid = new GridPanelWithHints(gui.gameGrid, model);
+    add(gameGrid, BorderLayout.CENTER);
+    JButton hintButton = new JButton("Toggle hints");
+    hintButton.setPreferredSize(new Dimension(hintButton.getPreferredSize().width, 30));
+    hintButton.addActionListener(e -> revealHints());
+    gui.add(hintButton, BorderLayout.SOUTH);
+  }
+
+  @Override
+  public void display(boolean show) {
+    gui.display(show);
+  }
+
+  @Override
+  public void setFeatureListeners(PlayerActions features) {
+    gui.setFeatureListeners(features);
+    gameGrid.setFeatureListeners(features);
+  }
+
+  @Override
+  public void refresh() {
+    gui.refresh();
+    gameGrid.updateGrid();
+    revalidate();
+    repaint();
+  }
+
+  @Override
+  public void refreshGrid(boolean inTurn) {
+    if (inTurn) {
+      gameGrid.updateGrid();
+    }
+  }
+
+  @Override
+  public void selectCard(PlayerColor color, int cardIdxInHand) {
+    gui.selectCard(color, cardIdxInHand);
+  }
+
+  @Override
+  public void setFrameTitle(String msg) {
+    gui.setFrameTitle(msg);
+  }
+
+  @Override
+  public void revealHints() {
+    gameGrid.revealHints();
+  }
+}

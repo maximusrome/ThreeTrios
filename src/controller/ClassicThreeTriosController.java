@@ -2,6 +2,7 @@ package controller;
 
 import javax.swing.JOptionPane;
 
+import model.PlayerColor;
 import model.ThreeTriosModel;
 import player.Player;
 import view.ThreeTriosGUI;
@@ -74,6 +75,7 @@ public class ClassicThreeTriosController implements ThreeTriosController {
   @Override
   public void selectCard(int cardIdxInHand) {
     gui.selectCard(player.getColor(), cardIdxInHand);
+    gui.refreshGrid(inTurn);
   }
 
   @Override
@@ -91,6 +93,8 @@ public class ClassicThreeTriosController implements ThreeTriosController {
   @Override
   public void notifyStateUpdate() {
     gui.refresh();
+    gui.selectCard(PlayerColor.BLUE, -1);
+    gui.selectCard(PlayerColor.RED, -1);
     setTitle();
     if (model.isGameOver()) {
       if (model.winningPlayer() == null) {

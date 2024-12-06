@@ -26,6 +26,11 @@ public class DoNothingView implements ThreeTriosGUI {
     this.refreshed = true;
   }
 
+  @Override
+  public void refreshGrid(boolean inTurn) {
+    // do nothing!
+  }
+
   public boolean wasRefreshed() {
     return refreshed;
   }

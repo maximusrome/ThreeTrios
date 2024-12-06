@@ -23,4 +23,5 @@ public interface PlayerActions {
    * Exits the game.
    */
   void quit();
+
 }

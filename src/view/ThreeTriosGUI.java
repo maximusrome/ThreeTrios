@@ -25,6 +25,11 @@ public interface ThreeTriosGUI {
   void refresh();
 
   /**
+   * Refreshes just the game grid.
+   */
+  void refreshGrid(boolean inTurn);
+
+  /**
    * Select a card in the player's hand.
    */
   void selectCard(PlayerColor color, int cardIdxInHand);
