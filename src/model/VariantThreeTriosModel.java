@@ -23,7 +23,6 @@ public class VariantThreeTriosModel extends ClassicThreeTriosModel {
       throw new IllegalArgumentException("Rule set cannot be null");
     }
     this.ruleSet = ruleSet;
-    System.out.println("VariantThreeTriosModel constructor called.");
   }
 
   protected int handleBattle(GameGrid gridToBattle,
@@ -31,7 +30,6 @@ public class VariantThreeTriosModel extends ClassicThreeTriosModel {
                              List<GameCard> currentPlayerCardsOnGrid,
                              List<GameCard> opponentCardsOnGrid,
                              GameCard placedCard, int row, int col) {
-    System.out.println("Variant handleBattle called.");
     int numFlips = 0;
     int[][] directions = {
             {-1, 0}, // North

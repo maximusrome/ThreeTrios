@@ -1,4 +1,6 @@
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import controller.ClassicThreeTriosController;
 import model.ClassicThreeTriosModel;
@@ -6,149 +8,72 @@ import controller.ConfigReader;
 import model.CompositeRule;
 import model.FallenAceRule;
 import model.PlayerColor;
-import player.HumanPlayer;
+import model.ReverseRule;
+import model.RuleSet;
+import model.VariantThreeTriosModel;
 import player.Player;
 import player.PlayerFactory;
 import view.ClassicThreeTriosGUI;
 
-import model.RuleSet;
-import model.ReverseRule;
-import model.VariantThreeTriosModel;
-
-//
-///**
-// * Main method for running a game of ThreeTrios.
-// */
-//public class ThreeTrios {
-//
-//  /**
-//   * Runs the game with a 5x5 grid layout including both occupiable cells and holes.
-//   * @param args arguments for main
-//   */
-//  public static void main(String[] args) {
-//    File gridConfig5By5 = new File("docs" + File.separator
-//            + "grid-five-by-five");
-//    File cardDatabase18Cards = new File("docs" + File.separator
-//            + "card-database-eighteen-cards");
-//    RuleSet ruleSet = null;
-//    for (String arg : args) {
-//      if (arg.equalsIgnoreCase("--reverse")) {
-//        ruleSet = new ReverseRule();
-//        System.out.println("Reverse rule enabled.");
-//        break;
-//      }
-//    }
-//
-//    ClassicThreeTriosModel model;
-//    if (ruleSet != null) {
-//      model = new VariantThreeTriosModel(
-//              ConfigReader.readGridConfig(gridConfig5By5),
-//              ConfigReader.readCardDatabase(cardDatabase18Cards),
-//              ruleSet);
-//    } else {
-//      model = new ClassicThreeTriosModel(
-//              ConfigReader.readGridConfig(gridConfig5By5),
-//              ConfigReader.readCardDatabase(cardDatabase18Cards));
-//    }
-//    ClassicThreeTriosController player1Controller;
-//    ClassicThreeTriosController player2Controller =
-//            new ClassicThreeTriosController(new HumanPlayer(PlayerColor.BLUE), model,
-//                    new ClassicThreeTriosGUI(model));
-//    Player player1;
-//    Player player2;
-//    PlayerFactory.PlayerType player1Type;
-//    PlayerFactory.PlayerType player2Type;
-//    if (args.length > 0) {
-//      try  {
-//        player1Type = PlayerFactory.PlayerType.valueOf(args[0].toUpperCase());
-//        player1 = PlayerFactory.createPlayer(player1Type, PlayerColor.RED);
-//        player1Controller =
-//                new ClassicThreeTriosController(player1, model, new ClassicThreeTriosGUI(model));
-//      } catch (IllegalArgumentException e) {
-//        throw new IllegalArgumentException("Invalid player type");
-//      }
-//      if (args.length > 1) {
-//        try  {
-//          player2Type = PlayerFactory.PlayerType.valueOf(args[1].toUpperCase());
-//          player2 = PlayerFactory.createPlayer(player2Type, PlayerColor.BLUE);
-//          player2Controller =
-//                  new ClassicThreeTriosController(player2, model, new ClassicThreeTriosGUI(model));
-//        } catch (IllegalArgumentException e) {
-//          throw new IllegalArgumentException("Invalid player type");
-//        }
-//      }
-//      try {
-//        model.startGame(player1Controller, player2Controller);
-//      } catch (IllegalArgumentException | IllegalStateException e) {
-//        System.out.println("Could not start game");
-//      }
-//    }
-//  }
-//}
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * Main method for running a game of ThreeTrios.
+ */
 public class ThreeTrios {
 
+  /**
+   * Runs the game with a 5x5 grid layout including both occupiable cells and holes.
+   *
+   * @param args arguments for main
+   */
   public static void main(String[] args) {
     File gridConfig5By5 = new File("docs" + File.separator + "grid-five-by-five");
     File cardDatabase18Cards = new File("docs" + File.separator + "card-database-eighteen-cards");
 
-    // Separate rule flags and player types
-    List<String> flags = new ArrayList<>();
-    List<String> playerArgs = new ArrayList<>();
+    ClassicThreeTriosModel model;
+
+    // Parse command-line arguments for rules
+    List<RuleSet> rules = new ArrayList<>();
+    List<String> playerArgs = new ArrayList<>(); // Separate player arguments
+    boolean reverseActive = false;
+
 
     for (String arg : args) {
-      if (arg.startsWith("--")) {
-        flags.add(arg);
-      } else {
-        playerArgs.add(arg);
-      }
-    }
-
-    // Determine the rule set
-    RuleSet ruleSet = null;
-    List<RuleSet> rules = new ArrayList<>();
-    for (String flag : flags) {
-      if (flag.equalsIgnoreCase("--reverse")) {
+      if (arg.equalsIgnoreCase("reverse")) {
         rules.add(new ReverseRule());
+        reverseActive = true;
         System.out.println("Reverse rule enabled.");
-      } else if (flag.equalsIgnoreCase("--fallenAce")) {
-        rules.add(new FallenAceRule());
-        System.out.println("Fallen Ace rule enabled.");
+      } else if (arg.equalsIgnoreCase("fallenAce")) {
+        rules.add(new FallenAceRule(reverseActive));
+        System.out.println("Fallen Ace rule enabled."+ reverseActive);
+      } else {
+        playerArgs.add(arg); // Treat all non-rule arguments as player arguments
       }
     }
-    if (!rules.isEmpty()) {
-      ruleSet = new CompositeRule(rules);
-    }
 
-    // Select the appropriate model
-    ClassicThreeTriosModel model;
-    if (ruleSet != null) {
+    // Initialize the model based on the rules provided
+    if (!rules.isEmpty()) {
       model = new VariantThreeTriosModel(
               ConfigReader.readGridConfig(gridConfig5By5),
               ConfigReader.readCardDatabase(cardDatabase18Cards),
-              ruleSet
-      );
-      System.out.println("VariantThreeTriosModel created.");
+              new CompositeRule(rules));
     } else {
       model = new ClassicThreeTriosModel(
               ConfigReader.readGridConfig(gridConfig5By5),
-              ConfigReader.readCardDatabase(cardDatabase18Cards)
-      );
+              ConfigReader.readCardDatabase(cardDatabase18Cards));
     }
 
-    // Parse players
+    // Parse player types from playerArgs
     if (playerArgs.size() < 2) {
-      throw new IllegalArgumentException("You must specify two player types (e.g., 'human human').");
+      throw new IllegalArgumentException("Two player types must be specified (e.g., 'human human').");
     }
+
     PlayerFactory.PlayerType player1Type;
     PlayerFactory.PlayerType player2Type;
     try {
       player1Type = PlayerFactory.PlayerType.valueOf(playerArgs.get(0).toUpperCase());
       player2Type = PlayerFactory.PlayerType.valueOf(playerArgs.get(1).toUpperCase());
     } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("Invalid player type. Valid types: human, ai");
+      throw new IllegalArgumentException("Invalid player type. Valid types are: human, ai, etc.");
     }
 
     // Create players and controllers
@@ -161,6 +86,10 @@ public class ThreeTrios {
             player2, model, new ClassicThreeTriosGUI(model));
 
     // Start the game
-    model.startGame(player1Controller, player2Controller);
+    try {
+      model.startGame(player1Controller, player2Controller);
+    } catch (IllegalArgumentException | IllegalStateException e) {
+      System.out.println("Could not start game: " + e.getMessage());
+    }
   }
 }
