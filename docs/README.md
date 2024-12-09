@@ -93,3 +93,9 @@ In part 3 of this assignment we've made several changes to the program:
 - Created a features interface called PlayerActions so that the view now emits player-action events, and the controller can listen for them.
 - Added a startGame method to the model that essentially acts as a setFeatureListener method for the two players.
 - Accordingly, added a ModelFeatures detailing model-events that may be emitted by the model. We then configured the model to notify players when it is their turn, and when an updated has been made to the current game state.
+
+# Changes for Extra Credit
+
+For the extra credit we were able to implement Level 0 and Level 1:
+- For level 0, we created several new decorators to decorate the gui and its components up to the controller class. We used these decorated components in the main method to utilize the new hints feature.
+- For level 1, we created several classes to accomodate new rules and did not have to change any prior code, rather we just used our new VariantRuleModel in the main method to use our rules and altered the main method to look for new command line args.
