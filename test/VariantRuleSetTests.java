@@ -80,7 +80,8 @@ public class VariantRuleSetTests {
     // CorruptKing (north=1) vs. AngryDragon (south=A)
     model.playToGrid(4, 1, 0); // CorruptKing
     model.playToGrid(4, 0, 0); // AngryDragon
-    Assert.assertTrue(fallenAceRuleDefault.shouldFlip(model.getCardAt(0, 0), model.getCardAt(1, 0), 0)); // A beats 1
+    Assert.assertTrue(fallenAceRuleDefault.shouldFlip(model.getCardAt(0, 0),
+            model.getCardAt(1, 0), 0)); // A beats 1
   }
 
   @Test
@@ -88,11 +89,13 @@ public class VariantRuleSetTests {
     // CorruptKing (south=3) vs. AngryDragon (north=8)
     model.playToGrid(0, 0, 0); // CorruptKing
     model.playToGrid(1, 0, 1); // AngryDragon
-    Assert.assertTrue(combinedRule.shouldFlip(model.getCardAt(0, 0), model.getCardAt(0, 1), 0)); // Lower beats higher
+    Assert.assertTrue(combinedRule.shouldFlip(model.getCardAt(0, 0),
+            model.getCardAt(0, 1), 0)); // Lower beats higher
 
     // CorruptKing (north=1) vs. AngryDragon (south=A)
     model.playToGrid(0, 1, 0); // CorruptKing
     model.playToGrid(1, 1, 1); // AngryDragon
-    Assert.assertTrue(combinedRule.shouldFlip(model.getCardAt(1, 0), model.getCardAt(1, 1), 0)); // A beats 1
+    Assert.assertTrue(combinedRule.shouldFlip(model.getCardAt(1, 0),
+            model.getCardAt(1, 1), 0)); // A beats 1
   }
 }

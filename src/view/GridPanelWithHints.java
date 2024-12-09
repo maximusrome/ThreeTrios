@@ -1,18 +1,29 @@
 package view;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Font;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
-import javax.swing.*;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 import model.ReadOnlyThreeTriosModel;
 
+/**
+ * Represents a grid panel that offers the ability to display hints.
+ */
 public class GridPanelWithHints extends AGridPanel {
   private final AGridPanel panel;
   private final ReadOnlyThreeTriosModel model;
   private boolean showHints;
 
+  /**
+   * Constructs a grid panel with hints.
+   * @param panel the panel to be decorated
+   * @param model the model whose game state is to be displayed
+   */
   public GridPanelWithHints(AGridPanel panel, ReadOnlyThreeTriosModel model) {
     this.panel = panel;
     this.model = model;
@@ -67,7 +78,7 @@ public class GridPanelWithHints extends AGridPanel {
   private class HintKeyListener extends KeyAdapter {
     @Override
     public void keyPressed(KeyEvent e) {
-    System.out.println("key pressed: " + e);
+      System.out.println("key pressed: " + e);
       if (e.getKeyCode() == KeyEvent.VK_H) {
         revealHints();
       }

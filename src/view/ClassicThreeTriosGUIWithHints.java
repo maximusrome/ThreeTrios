@@ -1,16 +1,27 @@
 package view;
 
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
 
-import javax.swing.*;
+import javax.swing.JButton;
+import javax.swing.JFrame;
 
 import model.PlayerColor;
 import model.ReadOnlyThreeTriosModel;
 
+/**
+ * A GUI for the game of ThreeTrios that offers the ability to display hints.
+ */
 public class ClassicThreeTriosGUIWithHints extends JFrame implements ThreeTriosGUIWithHints {
   private final ClassicThreeTriosGUI gui;
   private final GridPanelWithHints gameGrid;
 
+  /**
+   * Constructs a ThreeTrios gui with hints.
+   * @param gui the gui to be decorated
+   * @param model the model whose game state is to be displayed (should be the same model that
+   *              was passed to the given gui when constructed)
+   */
   public ClassicThreeTriosGUIWithHints(ClassicThreeTriosGUI gui, ReadOnlyThreeTriosModel model) {
     this.gui = gui;
     gameGrid = new GridPanelWithHints(gui.gameGrid, model);

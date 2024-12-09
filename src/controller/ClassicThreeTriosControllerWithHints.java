@@ -3,11 +3,20 @@ package controller;
 import view.PlayerActionsWithHints;
 import view.ThreeTriosGUIWithHints;
 
+/**
+ * A ClassicThreeTriosController decorator that offers the ability to toggle hints
+ * through the provided GUI.
+ */
 public class ClassicThreeTriosControllerWithHints implements
         ThreeTriosController, PlayerActionsWithHints {
   private final ThreeTriosController controller;
   private final ThreeTriosGUIWithHints gui;
 
+  /**
+   * Creates an instance of a controller with hints.
+   * @param controller the controller to be decorated
+   * @param gui a decorated gui that offers the ability to display hints
+   */
   public ClassicThreeTriosControllerWithHints(ThreeTriosController controller,
                                               ThreeTriosGUIWithHints gui) {
     this.controller = controller;

@@ -28,7 +28,8 @@ public class ControllerTests {
   @Before
   public void setUp() {
     // Load grid and card files for the model
-    File gridConfig = new File("docs" + File.separator + "grid-three-by-three-holes-and-occupiable");
+    File gridConfig = new File("docs" + File.separator +
+            "grid-three-by-three-holes-and-occupiable");
     File cardDatabase = new File("docs" + File.separator + "card-database-seven-cards");
 
     // Initialize model with grid and cards
@@ -93,7 +94,8 @@ public class ControllerTests {
 
     // Now BLUE's turn
     machineController.notifyOfTurn();
-    assertEquals("It should be BLUE's turn after RED plays.", PlayerColor.BLUE, model.getCurrentPlayer());
+    assertEquals("It should be BLUE's turn after RED plays.",
+            PlayerColor.BLUE, model.getCurrentPlayer());
   }
 
   // Move handling and GUI updates
@@ -106,16 +108,6 @@ public class ControllerTests {
     assertEquals(PlayerColor.RED, model.cardOwner(model.getCardAt(1, 1)));
     assertEquals("RED Player. Waiting for opponent to make a move.", mockGUI.getTitle());
   }
-
-//  @Test
-//  public void testInvalidMoveGracefullyHandled() {
-//    humanController.notifyOfTurn();
-//    humanController.currentPlayerMakeMove(0, 0, 0); // Invalid move (hole)
-//
-//    assertEquals("It should still be RED's turn after an invalid move.",
-//            PlayerColor.RED, model.getCurrentPlayer());
-//    assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
-//  }
 
   @Test
   public void testMoveDuringOpponentsTurn() {
@@ -143,38 +135,6 @@ public class ControllerTests {
     assertFalse("The game should not be over at the start.", model.isGameOver());
     assertEquals("RED Player. It is your turn.", mockGUI.getTitle());
   }
-
-//  @Test
-//  public void testNotifyStateUpdate_GameOver() {
-//    // Simulate RED winning the game
-//    model.playToGrid(0, 0, 1); // RED
-//    model.playToGrid(0, 2, 1); // BLUE
-//    model.playToGrid(0, 1, 1); // RED (Winning Move)
-//
-//    humanController.notifyStateUpdate();
-//
-//    assertTrue("The game should be over after a winning move.", model.isGameOver());
-//    assertEquals("The winning player should be RED.", PlayerColor.RED, model.winningPlayer());
-//    assertEquals("The GUI title should reflect that RED has won.",
-//            "RED Player has won!", mockGUI.getTitle());
-//  }
-
-  // Quit behavior
-
-  @Test
-  public void testQuitDoesNotExitDuringTest() {
-    humanController = new ClassicThreeTriosController(mockHumanPlayer, model, mockGUI) {
-      @Override
-      public void quit() {
-        // Overridden to prevent System.exit during testing
-      }
-    };
-
-    humanController.quit();
-    assertTrue("Quit should not cause side effects during testing.", true);
-  }
-
-  // GUI behavior validation
 
   @Test
   public void testGUIRefreshedAfterMove() {

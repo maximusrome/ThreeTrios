@@ -17,7 +17,6 @@ import player.Player;
 import player.PlayerFactory;
 import view.ClassicThreeTriosGUI;
 import view.ClassicThreeTriosGUIWithHints;
-import view.ThreeTriosGUI;
 import view.ThreeTriosGUIWithHints;
 
 /**
@@ -48,7 +47,7 @@ public class ThreeTrios {
         System.out.println("Reverse rule enabled.");
       } else if (arg.equalsIgnoreCase("fallenAce")) {
         rules.add(new FallenAceRule(reverseActive));
-        System.out.println("Fallen Ace rule enabled."+ reverseActive);
+        System.out.println("Fallen Ace rule enabled." + reverseActive);
       } else {
         playerArgs.add(arg);
       }
@@ -66,7 +65,8 @@ public class ThreeTrios {
     }
 
     if (playerArgs.size() < 2) {
-      throw new IllegalArgumentException("Two player types must be specified (e.g., 'human human').");
+      throw new IllegalArgumentException(
+              "Two player types must be specified (e.g., 'human human').");
     }
 
     PlayerFactory.PlayerType player1Type;
@@ -81,7 +81,7 @@ public class ThreeTrios {
     Player player1 = PlayerFactory.createPlayer(player1Type, PlayerColor.RED);
     Player player2 = PlayerFactory.createPlayer(player2Type, PlayerColor.BLUE);
 
-    ThreeTriosGUIWithHints player1GUI = 
+    ThreeTriosGUIWithHints player1GUI =
             new ClassicThreeTriosGUIWithHints(new ClassicThreeTriosGUI(model), model);
     ThreeTriosGUIWithHints player2GUI =
             new ClassicThreeTriosGUIWithHints(new ClassicThreeTriosGUI(model), model);

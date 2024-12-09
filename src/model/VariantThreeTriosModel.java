@@ -50,7 +50,8 @@ public class VariantThreeTriosModel extends ClassicThreeTriosModel {
         if (adjacentCard != null
                 && !currentPlayerCardsOnGrid.contains(adjacentCard)) {
           if (ruleSet.shouldFlip(placedCard, adjacentCard, i)) {
-            currentPlayerCardsOnGrid.add(opponentCardsOnGrid.remove(opponentCardsOnGrid.indexOf(adjacentCard)));
+            currentPlayerCardsOnGrid.add(
+                    opponentCardsOnGrid.remove(opponentCardsOnGrid.indexOf(adjacentCard)));
             numFlips++;
             numFlips += handleBattle(gridToBattle, currentPlayerHand, currentPlayerCardsOnGrid,
                     opponentCardsOnGrid, adjacentCard, newRow, newCol);

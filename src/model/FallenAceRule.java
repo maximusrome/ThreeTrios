@@ -1,18 +1,27 @@
 package model;
 
+/**
+ * A rule class representing the fallen ace rule that allows a 1 to beat an A.
+ */
 public class FallenAceRule implements RuleSet {
   private final boolean reverseActive;
 
+  /**
+   * Constructs a fallen ace rule.
+   * @param reverseActive true if the reverse rule is in effect, false otherwise
+   */
   public FallenAceRule(boolean reverseActive) {
     this.reverseActive = reverseActive;
   }
+
   @Override
   public boolean shouldFlip(GameCard cardA, GameCard cardB, int directionIndex) {
     int cardAValue = getCardValue(cardA, directionIndex);
     int cardBValue = getOppositeDirectionValue(cardB, directionIndex);
 
     // Fallen Ace rule: A 1 can beat a 10, with respect to ReverseRule being active
-    if ((cardAValue == 1 && cardBValue == 10) || (reverseActive && cardAValue == 10 && cardBValue == 1)) {
+    if ((cardAValue == 1 && cardBValue == 10) ||
+            (reverseActive && cardAValue == 10 && cardBValue == 1)) {
       return true; // 1 beats 10
     }
 
