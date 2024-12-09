@@ -198,7 +198,7 @@ public class ClassicThreeTriosModel implements ThreeTriosModel {
   }
 
   // Handles the battle phase and combo step
-  private int handleBattle(GameGrid gridToBattle,
+  protected int handleBattle(GameGrid gridToBattle,
                             List<GameCard> currentPlayerHand,
                             List<GameCard> currentPlayerCardsOnGrid,
                             List<GameCard> opponentCardsOnGrid,
