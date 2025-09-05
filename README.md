@@ -1,6 +1,6 @@
 # ThreeTrios Card Game
 
-A sophisticated card game implementation demonstrating object-oriented design principles, design patterns, and software architecture. Built as part of CS3500 Object-Oriented Design course.
+A sophisticated card game implementation demonstrating object-oriented design principles, design patterns, and software architecture.
 
 ## Game Overview
 
@@ -154,15 +154,3 @@ This project demonstrates:
 - **GUI Development** with Java Swing
 - **Testing Strategies** for complex applications
 - **Code Organization** and maintainability
-
-## Contributing
-
-This is an academic project, but suggestions and feedback are welcome!
-
-## License
-
-This project is part of CS3500 Object-Oriented Design coursework.
-
----
-
-**Built for learning Object-Oriented Design principles**
